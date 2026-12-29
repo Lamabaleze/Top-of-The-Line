@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Top of the line</title>
-<meta name="description" content="Quiz de rap multijoueur : une phrase s'affiche, à toi de retrouver l'artiste.">
+<meta name="description" content="Quiz de musique multijoueur : une phrase s'affiche, à toi de retrouver l'artiste.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0a0b'/%3E%3Crect width='32' height='18' fill='%238ec9b6'/%3E%3Crect y='18' width='22' height='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..900&family=Libre+Franklin:wght@400..900&display=swap">
@@ -266,7 +266,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 <main class="ecran" id="accueil">
   <h1 class="titre"><span>Top of</span> <span>the line</span></h1>
   <div class="bas">
-    <p class="regle">Une phrase de rap s'affiche. Trouve l'artiste et le titre du morceau.</p>
+    <p class="regle">Une phrase d'une musique s'affiche. Trouve l'artiste et le titre du morceau.</p>
     <div class="scene">
       <p class="alerte" id="erreur" role="alert" hidden></p>
       <div class="entrer">
@@ -288,7 +288,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
     <div class="onglets" id="volets" role="tablist"><button type="button" role="tab" id="h-jouer" aria-controls="v-jouer">Jouer</button><button type="button" role="tab" id="h-salon" aria-controls="v-salon">Créer</button><button type="button" role="tab" id="h-points" aria-controls="v-points">Points</button><button type="button" role="tab" id="h-mobile" aria-controls="v-mobile">Sur mobile</button></div>
   </div>
   <div class="volet" id="v-jouer" role="tabpanel" aria-labelledby="h-jouer">
-    <p>Une phrase de rap s'affiche. Trouve l'artiste et le titre du morceau avant la fin du temps.</p>
+    <p>Une phrase d'une musique s'affiche. Trouve l'artiste et le titre du morceau avant la fin du temps.</p>
     <ol>
       <li><b>Écris ta réponse.</b> Le jeu propose des noms dès la première lettre. Les petites fautes sont acceptées.</li>
       <li><b>Tu as 5 essais pour marquer.</b> Après, tu peux continuer à chercher, mais sans points.</li>
@@ -318,7 +318,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
     <ul>
       <li><b>Artistes :</b> la sélection est commune. Appuie sur un nom pour l'exclure, encore une fois pour le remettre. Tout le monde voit le changement, et qui l'a fait.</li>
       <li><b>Presets :</b> donne un nom à la sélection pour la garder dans ton navigateur. «&nbsp;Copier&nbsp;» en fait un texte à garder dans tes notes.</li>
-      <li><b>Rajout d'artiste :</b> propose un rappeur qui manque. Son nom est noté dans une liste, ses sons n'entrent pas tout de suite dans le jeu.</li>
+      <li><b>Rajout d'artiste :</b> propose un artiste qui manque. Son nom est noté dans une liste, ses sons n'entrent pas tout de suite dans le jeu.</li>
     </ul>
     <h3>Les modes</h3>
     <ul>
@@ -410,7 +410,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
     <div class="page" id="p-regles" role="tabpanel" aria-labelledby="o-regles">
       <p id="lecture" hidden></p>
       <div><label id="l-mode">Mode</label><div class="choix" id="c-mode" role="group" aria-labelledby="l-mode"></div><p id="mode-aide"></p></div>
-      <div id="z-cat"><div class="choix" id="c-cat" role="group" aria-label="Quel rap"></div><p id="exclus"></p></div>
+      <div id="z-cat"><div class="choix" id="c-cat" role="group" aria-label="Quelle musique"></div><p id="exclus"></p></div>
       <div id="z-artiste" hidden>
         <p id="choisi" class="titre" role="status"></p>
         <form id="f-artiste"><ul class="propos" id="artistes" role="listbox" aria-label="Propositions" hidden></ul><input id="artiste" role="combobox" aria-expanded="false" aria-controls="artistes" aria-autocomplete="list" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Choisir un artiste" placeholder="Choisir un artiste"></form>
@@ -423,7 +423,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
     </div>
     <div class="page" id="p-pool" role="tabpanel" aria-labelledby="o-pool" hidden>
       <p id="pool-aide"></p>
-      <div class="choix" id="c-pool" role="group" aria-label="Quel rap"></div>
+      <div class="choix" id="c-pool" role="group" aria-label="Quelle musique"></div>
       <input id="pool-q" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Chercher un artiste" placeholder="Chercher un artiste">
       <div class="rang entre"><b id="pool-nb" role="status"></b><span class="rang"><button type="button" class="lien" id="b-garder">Tout garder</button><button type="button" class="lien" id="b-exclure">Tout exclure</button></span></div>
       <ul class="puces" id="pool"></ul>
@@ -447,9 +447,9 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
     </div>
     <div class="page" id="p-rajout" role="tabpanel" aria-labelledby="o-rajout" hidden>
       <form id="f-rajout">
-        <label for="rajout">Un rappeur manque ? Propose-le.</label>
+        <label for="rajout">Un artiste manque ? Propose-le.</label>
         <input id="rajout" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Nom de l'artiste">
-        <div class="choix" id="c-rajout" role="group" aria-label="Rap FR ou US"></div>
+        <div class="choix" id="c-rajout" role="group" aria-label="Musique FR ou US"></div>
         <button type="submit" id="b-rajout">Proposer</button>
       </form>
       <p>Son nom est noté dans la liste. Ses sons n'entrent pas tout de suite dans le jeu.</p>
@@ -512,7 +512,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 //     Duo dont les membres sont aussi dans la liste : Duo|Membre 1|Membre 2
 //     Si un autre artiste plus suivi porte le même nom, ajoute son numéro Deezer : Nom#numéro
 // ============================================================
-window.B = { VERSION: '18', signales: [] };
+window.B = { VERSION: '19', signales: [] };
 (function () {
   'use strict';
   const lire = (t) => t.trim().split('\n').map((l) => { const [n, ...alias] = l.trim().split('|'), [nom, id] = n.split('#'); return { nom, alias, id: id || '' }; });
@@ -702,7 +702,10 @@ window.B = { VERSION: '18', signales: [] };
       Nelick
       Menace Santana
       Realo
-      Deelee S`),
+      Deelee S
+      Angèle
+      Adèle Castillon
+      Casseurs Flowters|Orelsan|Gringe`),
     US: lire(`Eminem|Slim Shady
       Kendrick Lamar|Kendrick
       J. Cole|Cole
@@ -839,7 +842,7 @@ window.B = { VERSION: '18', signales: [] };
     return !connu(k) && V.some((v) => proche(k, v));
   };
   const surnoms = (nom) => { const a = connu(nom); return a ? [nom, a.nom, ...a.alias] : [nom]; };
-  // Une saisie peut contenir l'artiste, le titre, ou les deux. Sur un feat, chaque rappeur crédité est une bonne réponse.
+  // Une saisie peut contenir l'artiste, le titre, ou les deux. Sur un feat, chaque artiste crédité est une bonne réponse.
   function juge(saisie, m) {
     const M = mots(saisie), I = (m.invites || []).flatMap(surnoms).map(cle).filter(Boolean), A = [m.artiste, ...(m.alias || [])].map(cle).filter(Boolean).concat(I), T = [m.titre, nu(m.titre)].map(cle).filter(Boolean), k = colle(M);
     if (!M.length) return { artiste: false, titre: false };
@@ -1064,7 +1067,7 @@ window.B = { VERSION: '18', signales: [] };
       if (sur(d)) ans.push(d);
       return ans.length ? Math.min(...ans) : 0;
     },
-    // Artiste proposé : existe-t-il sur Deezer, fait-il du rap, a-t-il assez de morceaux et de paroles pour jouer ? Donne son vrai nom.
+    // Artiste proposé : existe-t-il sur Deezer, a-t-il assez de morceaux et de paroles pour jouer ? Donne son vrai nom.
     async verifie(nom) {
       const non = (t) => Object.assign(new Error(t), { clair: true }), k = cle(nom), note = (x) => x.nb_fan * (cle(x.name) === k ? 20 : 1);
       const deja = (n) => { const a = connu(n); if (a) throw Object.assign(non(`${a.nom} est déjà dans le jeu.`), { deja: true }); };
@@ -1072,8 +1075,6 @@ window.B = { VERSION: '18', signales: [] };
       const L = (await this.deezer('/search/artist', { q: nom, limit: 15 })).data || [], x = L.filter((y) => cle(y.name) && proche(k, cle(y.name))).sort((p, q) => note(q) - note(p))[0];
       if (!x) throw non(`« ${nom} » est introuvable sur Deezer. Vérifie l'orthographe.`);
       deja(x.name);
-      const D = (await this.deezer(`/artist/${x.id}/albums`, { limit: 50 })).data || [];
-      if (D.filter((y) => y.genre_id === 116).length * 3 < D.length) throw non(`${x.name} n'est pas classé en rap sur Deezer.`);
       const sons = this.jouables(await this.top(x.id), x.id);
       if (sons.length < 5) throw non(`${x.name} n'a pas assez de morceaux sur Deezer.`);
       for (const s of sons.slice(0, 5)) if (choisir((await this.paroles(x.name, s)).texte, [x.name], s.title)) return x.name;
@@ -1133,7 +1134,6 @@ window.B = { VERSION: '18', signales: [] };
   R.motifs = {
     artiste: { nom: 'Pas un son de l\'artiste', hors: true },
     paroles: { nom: 'Paroles erronées', hors: true },
-    rap: { nom: 'Ce n\'est pas du rap', hors: true },
     refuse: { nom: 'Ma bonne réponse a été refusée' },
     refrain: { nom: 'Refrain faux ou incomplet', mode: 'refrain' },
     debut: { nom: 'Ce n\'est pas la première phrase', mode: 'debut' },
@@ -1142,6 +1142,7 @@ window.B = { VERSION: '18', signales: [] };
     annee: { nom: 'Mauvaise année' },
     autre: { nom: 'Autre problème' },
     // Plus proposés : gardés pour relire les anciens signalements.
+    rap: { nom: 'Ce n\'est pas du rap', vieux: true },
     double: { nom: 'Remix, live ou doublon', vieux: true },
     donne: { nom: 'La phrase donne la réponse', vieux: true },
     phrase: { nom: 'Phrase coupée ou sans intérêt', vieux: true },
@@ -1718,7 +1719,7 @@ window.B = { VERSION: '18', signales: [] };
   function raconte(f) {
     const r = f.regles, dit = [];
     if (r) {
-      if (r.mode) dit.push(`le mode ${MODES[r.mode]}`); if (r.artiste) dit.push(r.artiste); if (r.cat) dit.push(`le rap ${CATS[r.cat]}`); if (r.n) dit.push(`${r.n} manches`);
+      if (r.mode) dit.push(`le mode ${MODES[r.mode]}`); if (r.artiste) dit.push(r.artiste); if (r.cat) dit.push(`la musique ${CATS[r.cat]}`); if (r.n) dit.push(`${r.n} manches`);
       if (r.t !== undefined) dit.push(r.t ? `${r.t} secondes par manche` : 'le temps illimité');
     }
     const quoi = r ? `choisi ${noms(dit, dit.length)}` : f.rajout ? `proposé ${f.rajout} en rajout` : f.preset ? (f.invite ? `accepté le preset « ${f.preset} » de ${f.invite}` : `chargé le preset « ${f.preset} »`)
