@@ -319,7 +319,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
   <div class="volet" id="v-jouer" role="tabpanel" aria-labelledby="h-jouer">
     <p>Une phrase d'une musique s'affiche. Trouve l'artiste et le titre du morceau avant la fin du temps.</p>
     <ol>
-      <li><b>Écris ta réponse.</b> Le jeu propose des noms dès la première lettre. Les petites fautes sont acceptées.</li>
+      <li><b>Écris ta réponse.</b> Le jeu propose des artistes dès la première lettre, et des titres à partir de trois. Les petites fautes sont acceptées.</li>
       <li><b>Tu as 5 essais pour marquer.</b> Après, tu peux continuer à chercher, mais sans points.</li>
       <li><b>Bloqué ? Ouvre un indice :</b> un feat de l'artiste, la phrase d'avant ou d'après, ou l'année de sortie. Les autres ne voient pas tes indices.</li>
       <li><b>Tu ne sais pas ?</b> Appuie sur «&nbsp;Je passe&nbsp;».</li>
@@ -485,7 +485,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 //     Duo dont les membres sont aussi dans la liste : Duo|Membre 1|Membre 2
 //     Si un autre artiste plus suivi porte le même nom, ajoute son numéro Deezer : Nom#numéro
 // ============================================================
-window.B = { VERSION: '23', signales: [] };
+window.B = { VERSION: '27', signales: [] };
 (function () {
   'use strict';
   const lire = (t) => t.trim().split('\n').map((l) => { const [n, ...alias] = l.trim().split('|'), [nom, id] = n.split('#'); return { nom, alias, id: id || '' }; });
@@ -685,7 +685,9 @@ window.B = { VERSION: '23', signales: [] };
       Charles Aznavour|Aznavour
       Le Dé#10034174
       Jewel Usain
-      aupinard`),
+      aupinard
+      Lorenzo
+      Vianney`),
     US: lire(`Eminem|Slim Shady
       Kendrick Lamar|Kendrick
       J. Cole|Cole
@@ -962,7 +964,10 @@ window.B = { VERSION: '23', signales: [] };
     return L.sort((x, y) => x[0] - y[0] || x[1].localeCompare(y[1])).slice(0, 5).map((x) => x[1]);
   }
   const suggere = (q, o) => trouve(q, B.liste(o.cat).filter((a) => !(o.sans || []).includes(a.nom)).map((a) => [[a.nom, ...a.alias], a.nom]));
-  const suggereTitre = (q, T) => trouve(q, (T || []).map((t) => [[t], t]));
+  // Titres : rien avant TITRE_MINI lettres tapées, sauf les titres qui n'en ont pas plus, proposés dès la première. Lettres et chiffres comptent, pas les espaces ni la ponctuation.
+  // « et » est ignoré par la recherche : il ne compte que si le titre commence vraiment par ce qui est tapé (« et m » donne « Et moi », pas tous les titres en M).
+  const TITRE_MINI = 3, lettres = (s) => mots(s).join('');
+  const suggereTitre = (q, T) => { const k = lettres(q), assez = plat(q).length >= TITRE_MINI; return trouve(q, (T || []).filter((t) => assez || lettres(t).length <= TITRE_MINI || (k.length >= TITRE_MINI && lettres(t).startsWith(k))).map((t) => [[t], t])); };
   // Langue des paroles, d'après les petits mots : le jeu range ainsi un artiste proposé côté FR ou côté US.
   const PETITS = { FR: new Set('je tu il elle on nous vous les des une dans pas que qui pour est sur mon ma mes ton ta tes et ou mais avec tout plus suis fait ca c j l qu'.split(' ')), US: new Set('i you he she we they the and my your to it that is of in for with but this just all me be so what when don ll ve re got'.split(' ')) };
   const langue = (texte) => { const n = { FR: 0, US: 0 }; for (const m of mots(texte)) for (const k of ['FR', 'US']) if (PETITS[k].has(m)) n[k]++; return n.FR > n.US ? 'FR' : 'US'; };
@@ -983,7 +988,9 @@ window.B = { VERSION: '23', signales: [] };
   const CONNU = { US: 500000, FR: 100000 };
   // Une date avant 1979 est une erreur des bases de données, sauf pour les artistes d'avant : de telle à telle année.
   // Hors de leur période, c'est la date d'une réédition : le morceau est laissé de côté plutôt que d'afficher une fausse année.
-  const PERIODE = [1979, 9999], PERIODES = { edithpiaf: [1935, 1963], charlesaznavour: [1948, 1980] };
+  const PERIODE = [1979, 9999], PERIODES = { edithpiaf: [1935, 1963], charlesaznavour: [1948, 1980], lorenzo: [2015, 9999], vianney: [2014, 9999] };
+  // Sons d'un homonyme rangés par erreur sur la page Deezer d'un artiste du jeu (numéros de morceaux Deezer).
+  const INTRUS = new Set([3802685052, 77216409]); // Lorenzo : « The Wanderer » et « Bounce »
   const ids = new Map(), tops = new Map(), fans = new Map(), files = {}; let num = 0, donnes = {};
   try { donnes = JSON.parse(B.garde('localStorage', 'topline-feats')) || {}; } catch (e) { /* on repart de zéro */ }
 
@@ -1028,7 +1035,7 @@ window.B = { VERSION: '23', signales: [] };
       }
       return ids.get(a.nom);
     },
-    async top(id) { if (!tops.has(id)) tops.set(id, (await this.deezer(`/artist/${id}/top`, { limit: 100 })).data || []); return tops.get(id); },
+    async top(id) { if (!tops.has(id)) tops.set(id, ((await this.deezer(`/artist/${id}/top`, { limit: 100 })).data || []).filter((s) => !INTRUS.has(s.id))); return tops.get(id); },
     feats(top, id, noms) {
       const out = new Map();
       for (const s of top) for (const c of s.contributors || []) { const k = cle(c.name); if (c.id !== id && k.length > 1 && !out.has(k) && !contient(c.name, noms)) out.set(k, { id: c.id, nom: c.name }); }
@@ -1058,19 +1065,23 @@ window.B = { VERSION: '23', signales: [] };
       const bons = L.filter((x) => x.plainLyrics && !x.instrumental && cle(nu(x.trackName)) === t && lui(x.artistName) && Math.abs(x.duration - s.duration) <= 8); // durée trop différente = sûrement un autre son
       const x = bons.sort((x, y) => Math.abs(x.duration - s.duration) - Math.abs(y.duration - s.duration))[0]; return x ? { texte: x.plainLyrics, id: x.id } : { texte: '', id: 0 };
     },
-    // Deezer donne parfois la date d'une réédition. On garde la plus ancienne, en demandant aussi à MusicBrainz, sinon à iTunes.
+    // Deezer donne parfois la date d'une réédition. On garde la plus ancienne, en demandant aussi à MusicBrainz, sinon à iTunes et au code ISRC.
     async annee(nom, s) {
-      const t = cle(nu(s.title)), a = cle(nom), [de, fin] = PERIODES[a] || PERIODE, sur = (y) => y >= de && y <= fin, d = parseInt((await this.deezer('/track/' + s.id)).release_date, 10);
+      const t = cle(nu(s.title)), a = cle(nom), [de, fin] = PERIODES[a] || PERIODE, sur = (y) => y >= de && y <= fin, son = await this.deezer('/track/' + s.id), d = parseInt(son.release_date, 10);
       let ans = [];
       try {
         const q = `recording:"${nu(s.title).replace(/["\\]/g, ' ')}" AND artist:"${nom.replace(/["\\]/g, ' ')}"`, r = await this.json(`https://musicbrainz.org/ws/2/recording?${new URLSearchParams({ query: q, fmt: 'json', limit: 50 })}`, 5000, 1100, 3);
         ans = ((r && r.recordings) || []).filter((x) => cle(nu(x.title)) === t && ((x['artist-credit'] || [])[0] || {}).name && cle(x['artist-credit'][0].name) === a).map((x) => parseInt(x['first-release-date'], 10)).filter(sur);
       } catch (e) { /* on essaie la source suivante */ }
-      if (!ans.length) try {
+      const secours = !ans.length;
+      if (secours) try {
         const r = await this.jsonp(`https://itunes.apple.com/search?${new URLSearchParams({ term: nom + ' ' + nu(s.title), entity: 'song', limit: 50 })}`);
         ans = (r.results || []).filter((x) => cle(nu(x.trackName)) === t && cle(x.artistName) === a).map((x) => parseInt(x.releaseDate, 10)).filter(sur);
       } catch (e) { /* tant pis, on garde la date de Deezer */ }
       if (sur(d)) ans.push(d);
+      // Sans MusicBrainz : le code ISRC de l'enregistrement contient son année (FR-9W1-16-…). Deux ans d'avance ou plus, c'est que les autres dates sont celles d'une réédition ou d'un live.
+      const i = secours && /^[A-Z]{2}[A-Z0-9]{3}(\d{2})\d{5}$/.exec(son.isrc || ''), y = i ? +i[1] + (+i[1] > new Date().getFullYear() % 100 ? 1900 : 2000) : 0;
+      if (y && sur(y) && ans.length && y <= Math.min(...ans) - 2) ans.push(y);
       return ans.length ? Math.min(...ans) : 0;
     },
     // Artiste proposé : existe-t-il sur Deezer, a-t-il assez de morceaux et de paroles pour jouer ? Donne son vrai nom et son côté, FR ou US.
@@ -1218,7 +1229,7 @@ window.B = { VERSION: '23', signales: [] };
   B.Partie = class {
     constructor({ tirer, verifie, maj, note = () => {}, ms = 1000 }) { Object.assign(this, { tirer, verifie, maj, note, ms, J: new Map(), ph: 'salon', i: 0, tour: 0, err: '', fini: false, depart: 0, hote: '', faits: [], o: { cat: 'MIX', mode: 'hasard', ordre: 'ensemble', artiste: '', n: 10, t: 45, sans: [] }, deja: { sons: new Set(), partie: new Set(), artistes: [] }, plus: [], num: 0, m: null, suivant: null }); }
     // En mode « Un artiste », l'artiste est donné : il ne reste que le titre à trouver.
-    zero(p) { Object.assign(p, { art: this.o.mode === 'artiste', tit: false, temps: 0, passe: false, pret: false, gain: 0, ind: new Set(), dits: new Set(), rates: [], sig: '' }); }
+    zero(p) { Object.assign(p, { art: this.o.mode === 'artiste', tit: false, temps: 0, passe: false, pret: false, gain: 0, ind: new Set(), vide: false, dits: new Set(), rates: [], sig: '' }); }
     // Lance le chrono d'une étape, sauf en temps illimité.
     chrono(s, suite) { clearTimeout(this.timer); this.duree = s; this.fin = performance.now() + s * this.ms; if (this.o.t) this.timer = setTimeout(suite, s * this.ms); }
     presents() { return [...this.J.values()].filter((p) => p.on); }
@@ -1367,7 +1378,9 @@ window.B = { VERSION: '23', signales: [] };
     // Les indices sont visibles seulement par celui qui les ouvre.
     indice(id, k) {
       const p = this.J.get(id);
-      if (!p || this.ph !== 'manche' || this.o.mode === 'artiste' || p.passe || !['feat', 'phrase', 'annee'].includes(k) || (k === 'feat' && !this.m.feat)) return;
+      if (!p || this.ph !== 'manche' || this.o.mode === 'artiste' || p.passe || !['feat', 'phrase', 'annee'].includes(k)) return;
+      // Artiste sans feat connu : le joueur ne l'apprend qu'en cliquant (p.vide). L'indice ne donne rien, il reste gratuit.
+      if (k === 'feat' && !this.m.feat) { p.vide = true; this.maj(); return; }
       p.ind.add(k); this.maj();
     }
     passe(id) { const p = this.J.get(id); if (!p || this.ph !== 'manche') return; p.passe = true; this.maj(); this.verif(); }
@@ -1392,7 +1405,7 @@ window.B = { VERSION: '23', signales: [] };
       const v = { ph: this.ph, o: Object.assign({}, this.o), i: this.i, moi: id, hote: this.hote, faits: this.ph !== 'salon' ? [] : this.faits.map((f) => (f.moins ? Object.assign({}, f, { moins: f.moins.slice(0, 3), plus: f.plus.slice(0, 3), nb: [f.moins.length, f.plus.length] }) : f)), err: this.err, fini: this.fini, plus: this.plus, vaut: this.vaut(p), essais: Math.max(0, R.essais - p.dits.size), J: [...this.J.values()].map((x) => ({ id: x.id, nom: x.nom, pts: x.pts, on: x.on, art: x.art, tit: x.tit, passe: x.passe, pret: x.pret, gain: this.ph === 'revele' ? x.gain : 0, ind: x.ind.size, temps: x.temps, preset: x.preset ? x.preset.nom : '' })) };
       if (this.ph !== 'manche' && this.ph !== 'revele') return v;
       v.reste = Math.max(0, this.fin - performance.now()); v.total = this.duree * this.ms; v.ecoule = this.ecoule();
-      v.extrait = m.extrait; v.ind = {}; v.sansFeat = !m.feat;
+      v.extrait = m.extrait; v.ind = {}; v.sansFeat = p.vide;
       if (p.ind.has('feat')) v.ind.feat = m.feat;
       if (p.ind.has('phrase')) { v.ind.phrase = m.voisine; v.sens = m.sens; }
       if (p.ind.has('annee')) v.ind.annee = String(m.annee);
@@ -1826,7 +1839,7 @@ window.B = { VERSION: '23', signales: [] };
       // « Ta manche » : une case par chose à trouver, puis les points. La phrase dessous n'est là que si elle explique quelque chose.
       const trouve = rapide ? m.tit : m.art || m.tit;
       $('cases').replaceChildren(...[...(rapide ? [] : [['Artiste', m.art, m.art ? 'Trouvé' : 'Pas trouvé']]), ['Titre', m.tit, m.tit ? 'Trouvé' : 'Pas trouvé'], ['Points gagnés', m.gain, m.gain ? '+' + m.gain : '0']].map(([nom, oui, dit]) => { const li = el('li', oui ? 'oui' : ''); li.append(el('span', 'mini', nom), el('b', '', dit)); return li; }));
-      texte('gain', !trouve ? '' : !m.gain ? `Trouvé après tes ${R.essais} essais : ça ne rapporte plus de points.` : rapide ? `Trouvé en ${sec1(m.temps)}.` : m.ind ? `Tu as ouvert ${m.ind} indice${m.ind > 1 ? 's' : ''}.` : 'Points doublés : tu n\'as ouvert aucun indice.');
+      texte('gain', !trouve ? '' : !m.gain ? `Trouvé après tes ${R.essais} essais : ça ne rapporte plus de points.` : rapide ? `Trouvé en ${sec1(m.temps)}.` : m.ind ? `Tu as ouvert ${m.ind} indice${m.ind > 1 ? 's' : ''}.` : v.sansFeat ? 'Points doublés : l\'indice du feat était vide, il ne compte pas.' : 'Points doublés : tu n\'as ouvert aucun indice.');
       if (avant && avant.ph !== 'revele') { motif = ''; $('signale-mot').value = ''; formulaire(false); }
       if (v.signale) formulaire(false);
       texte('b-signale', v.signale ? (v.banni ? 'Signalé, il ne ressortira plus' : 'Signalé, merci') : 'Signaler le son'); $('b-signale').disabled = !!v.signale;
