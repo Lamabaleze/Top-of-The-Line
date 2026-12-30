@@ -8,9 +8,9 @@
 <meta name="description" content="Quiz de musique multijoueur : une phrase s'affiche, à toi de retrouver l'artiste.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0a0b'/%3E%3Crect width='32' height='18' fill='%238ec9b6'/%3E%3Crect y='18' width='22' height='4' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..900&family=Libre+Franklin:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..900&family=Libre+Franklin:wght@400..900&family=Figtree:wght@400..800&display=swap">
 <style>
-:root { color-scheme: dark; --noir: #0b0a0b; --blanc: #f6f2f4; --gris: #1f1c1f; --filet: #3a353a; --couleur: #8ec9b6; --titre: "Source Serif 4", Georgia, "Times New Roman", serif; --cote: max(16px, 4.5vw, calc(50% - 640px)); }
+:root { color-scheme: dark; --noir: #0b0a0b; --blanc: #f6f2f4; --gris: #1f1c1f; --filet: #3a353a; --couleur: #8ec9b6; --titre: "Source Serif 4", Georgia, "Times New Roman", serif; --paroles: "Figtree", "Segoe UI", system-ui, sans-serif; --cote: max(16px, 4.5vw, calc(50% - 640px)); }
 body[data-cat=FR] { --couleur: #9bb8ec; }
 body[data-cat=US] { --couleur: #eb9478; }
 * { box-sizing: border-box; min-width: 0; }
@@ -56,6 +56,11 @@ label { display: block; font-weight: 600; font-size: 16px; margin-bottom: 6px; }
 .bas :focus-visible { outline-color: var(--noir); }
 .entrer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 .entrer form { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+/* arrivée par un lien d'invitation : le pseudo, un bouton, rien d'autre */
+.lie .entrer form { grid-column: auto; grid-template-columns: minmax(0, 1fr); }
+.lie #nom, .lie #b-rejoindre { min-height: 64px; font-size: 21px; }
+.entrer .lien { grid-column: 1 / -1; justify-self: start; }
+@media (hover: hover) { .bas button.lien:hover:not(:disabled) { background: none; } }
 .bas { position: relative; }
 .coins { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; }
 .coins .rond { width: 38px; min-height: 38px; font-size: 21px; }
@@ -69,16 +74,12 @@ label { display: block; font-weight: 600; font-size: 16px; margin-bottom: 6px; }
 #aide h2 { font-size: clamp(30px, 5vw, 42px); color: var(--couleur); padding-bottom: .12em; }
 #aide .onglets { margin-top: 10px; }
 .volet { display: grid; gap: 16px; padding: 22px clamp(16px, 4vw, 32px) 32px; }
-.volet h3 { margin: 12px 0 0; font: 700 24px/1.2 var(--titre); }
-.volet h3:first-child { margin-top: 0; }
 .volet ol, .volet ul { display: grid; gap: 10px; padding-left: 1.3em; }
 .volet ol { list-style: decimal; }
 .volet ul { list-style: disc; }
 .volet li::marker { color: var(--couleur); font-weight: 700; }
 .volet table { width: 100%; border-collapse: collapse; }
 .volet th, .volet td { padding: 10px 14px 10px 0; border-top: 1px solid var(--filet); text-align: left; font-weight: 500; vertical-align: top; }
-.volet thead th { border: 0; font-weight: 700; color: var(--couleur); }
-.volet thead td { border: 0; }
 .volet tbody td { font-weight: 700; }
 
 /* salon */
@@ -110,7 +111,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 .choix button[aria-pressed=true] { background: var(--couleur); color: var(--noir); border-color: var(--couleur); }
 .choix button.infini { font-size: 27px; line-height: 1; padding-block: 0; }
 #c-mode { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-#mode-aide { margin-top: 8px; }
+#mode-aide, #ordre-aide { margin-top: 8px; }
 #choisi { font-size: clamp(34px, 4vw, 54px); color: var(--couleur); padding-bottom: .24em; overflow-wrap: anywhere; }
 #f-artiste { position: relative; }
 #r-artiste:not(:empty) { margin-top: 8px; font-weight: 700; }
@@ -125,7 +126,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 .onglets button[aria-selected=true] { color: var(--couleur); border-color: var(--couleur); }
 .page { display: grid; gap: 24px; align-content: start; min-height: 220px; }
 #p-rajout { gap: 14px; }
-#f-rajout { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px; }
+#f-rajout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 #f-rajout label { grid-column: 1 / -1; margin: 0; font-size: 18px; }
 #r-rajout { min-height: 1.5em; font-weight: 700; }
 .liste { max-height: 260px; overflow-y: auto; }
@@ -149,12 +150,14 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 #jeu header .titre { font-size: 26px; white-space: nowrap; }
 #jeu header button { justify-self: end; }
 #jeu .haut :focus-visible { outline-color: var(--noir); }
-#extrait { font-family: var(--titre); font-weight: 700; font-size: clamp(30px, 5vw, 70px); line-height: 1.16; letter-spacing: -.005em; text-wrap: balance; min-height: 3.2em; display: flex; flex-direction: column; justify-content: end; gap: .2em; }
-#extrait.long { font-size: clamp(25px, 3.9vw, 54px); }
+/* paroles : Figtree, libre, proche de Programme, la typo payante de Genius */
+#extrait { font-family: var(--paroles); font-weight: 600; font-size: clamp(28px, 4.7vw, 66px); line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; min-height: 3.2em; display: flex; flex-direction: column; justify-content: end; gap: .2em; }
+#extrait.long { font-size: clamp(24px, 3.7vw, 51px); }
+#extrait.fini { font-size: clamp(24px, 3.4vw, 40px); min-height: 0; } /* manche finie : place à la réponse */
 /* refrain entier : la taille baisse avec le nombre de lignes (--n) et la ligne la plus longue (--c) */
 #extrait.entier { font-size: clamp(max(17px, 1.55vw), min(5vw, calc(42vh / var(--n) / 1.36), calc(165vw / var(--c))), 54px); min-height: 0; }
-#extrait.entier.fini { font-size: clamp(17px, min(5vw, calc(28vh / var(--n) / 1.36), calc(165vw / var(--c))), 40px); } /* manche finie : place à la réponse */
-#extrait .voisine { opacity: .72; font-weight: 500; }
+#extrait.entier.fini { font-size: clamp(17px, min(5vw, calc(28vh / var(--n) / 1.36), calc(165vw / var(--c))), 40px); }
+#extrait .voisine { opacity: .78; font-weight: 500; }
 /* mode « Un artiste » : son nom signe la phrase */
 #de { margin-top: clamp(12px, 1.5vw, 22px); font-size: clamp(20px, 2.1vw, 28px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .piste { height: 10px; background: var(--filet); }
@@ -163,8 +166,9 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 .scene { display: grid; gap: 20px; align-content: start; }
 .sous { min-height: 1.5em; font-weight: 600; }
 #sec { align-self: end; min-width: 2ch; text-align: right; font-size: clamp(34px, 4.4vw, 60px); font-weight: 800; line-height: .9; font-variant-numeric: tabular-nums; }
-#qui { font-size: clamp(46px, 7.6vw, 108px); font-weight: 800; padding-bottom: .1em; color: var(--couleur); overflow-wrap: anywhere; }
+#qui { font-size: clamp(46px, 7vw, 76px); font-weight: 800; padding-bottom: .1em; color: var(--couleur); overflow-wrap: anywhere; }
 #qui span { display: block; }
+#qui span + span { margin-top: .3em; font-size: .55em; font-weight: 600; line-height: 1.2; } /* les feats, sous le titre */
 #f-essai { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 #f-essai input { min-height: 66px; font-size: 21px; }
 #f-essai.non { animation: non .3s; }
@@ -183,13 +187,29 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 .indices button.ouvert { background: transparent; border-color: var(--filet); }
 .indices button.ouvert b { font: 700 24px/1.12 var(--titre); color: var(--couleur); }
 /* titre : un peu plus petit que l'artiste (#qui) */
-#s-titre { font: 700 clamp(37px, 6vw, 86px)/1.04 var(--titre); letter-spacing: -.012em; overflow-wrap: anywhere; }
-#s-avec { font: 600 clamp(26px, 3.6vw, 52px)/1.15 var(--titre); margin-top: 6px; overflow-wrap: anywhere; }
-#s-infos, #s-feat { margin-top: 8px; font-size: clamp(19px, 1.9vw, 25px); line-height: 1.3; }
-#gain { font-size: 21px; font-weight: 800; }
+#s-titre { font: 700 clamp(37px, 5.5vw, 62px)/1.04 var(--titre); letter-spacing: -.012em; overflow-wrap: anywhere; }
+#s-avec { font: 600 clamp(26px, 3.4vw, 40px)/1.15 var(--titre); margin-top: 6px; overflow-wrap: anywhere; }
+/* fin de manche : chaque information a son étiquette (.mini), puis « Ta manche » dit ce que le joueur a trouvé et gagné */
+.mini { font-size: 16px; font-weight: 600; color: #c4bcc1; }
+#infos { display: flex; flex-wrap: wrap; gap: 12px 44px; margin: 0; }
+#infos dd { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+#bilan { padding: 16px 20px 18px; background: var(--gris); }
+#bilan h2 { font-size: 19px; font-weight: 800; }
+#cases { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px clamp(24px, 5vw, 64px); margin-top: 8px; }
+#cases b { display: block; font-size: 22px; line-height: 1.3; }
+#cases .oui b { color: var(--couleur); }
+#gain:not(:empty) { margin-top: 10px; }
+/* « Manche suivante » : à sa place, ou collé en bas de l'écran quand un long titre ou un long refrain le pousse dessous (il faut une colonne flex, pas une grille) */
+#zone-sol { display: flex; flex-direction: column; }
+#suite { position: sticky; bottom: 0; z-index: 4; gap: 8px 20px; margin-block: -10px; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--noir); box-shadow: 0 6px 0 var(--noir); }
+#b-suite { min-height: 64px; padding-inline: 34px; font-size: 21px; font-weight: 800; }
 #s-attend { font-weight: 700; }
 #s-attend:empty { display: none; }
-#b-suite[hidden] + #s-attend { min-height: 52px; display: flex; align-items: center; }
+#b-suite[hidden] + #s-attend { min-height: 64px; display: flex; align-items: center; font-size: 19px; }
+#liens { gap: 0 24px; }
+#liens a { padding: 10px 0; }
+#l-scores { padding-bottom: 8px; }
+#jeu-joueurs .pts small { font-size: 16px; font-weight: 600; }
 #f-signale { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 8px; padding-top: 18px; border-top: 1px solid var(--filet); }
 #f-signale p, .motifs { grid-column: 1 / -1; }
 #f-signale p { font-size: 19px; font-weight: 700; }
@@ -244,15 +264,23 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
   #aide { width: 100%; height: 100%; border: 0; }
   .volet th, .volet td { padding-right: 10px; }
   #accueil h1 { font-size: 24.5vw; }
+  .entrer { grid-template-columns: minmax(0, 1fr); } /* le pseudo sur toute la largeur : il sert pour créer et pour rejoindre */
+  /* lien d'invitation : titre sur une ligne et formulaire en haut, pour que le clavier ne cache ni le pseudo ni le bouton */
+  #accueil.lie { grid-template-rows: auto 1fr; }
+  #accueil.lie h1 { padding-block: 16px .3em; font-size: 14vw; }
+  #accueil.lie h1 span { display: inline; }
+  .lie .bas { align-content: start; padding-top: 18px; gap: 16px; }
   .deux { grid-template-columns: minmax(0, 1fr); }
   #c-t { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  #f-rajout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  #f-rajout input { grid-column: 1 / -1; }
   .liste .actes, #carnet .actes { grid-column: 1 / -1; grid-row: auto; }
   #f-signale { grid-template-columns: minmax(0, 1fr); }
   .onglets { gap: 0 18px; flex-wrap: wrap; }
   .onglets button { font-size: 17px; white-space: nowrap; }
   .indices { grid-template-columns: 1fr 1fr; }
+  #b-suite { width: 100%; }
+  #bilan { padding-inline: 14px; }
+  #cases { justify-content: space-between; gap: 4px 12px; }
+  #cases b { font-size: 19px; }
   .indices button { min-height: 84px; }
   #i-phrase { grid-column: 1 / -1; order: 3; }
   #jeu header { grid-template-columns: 1fr auto; font-size: 15px; }
@@ -266,16 +294,17 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 <main class="ecran" id="accueil">
   <h1 class="titre"><span>Top of</span> <span>the line</span></h1>
   <div class="bas">
-    <p class="regle">Une phrase d'une musique s'affiche. Trouve l'artiste et le titre du morceau.</p>
+    <p class="regle" id="regle">Une phrase d'une musique s'affiche. Trouve l'artiste et le titre du morceau.</p>
     <div class="scene">
       <p class="alerte" id="erreur" role="alert" hidden></p>
       <div class="entrer">
-        <div><label for="nom">Ton pseudo</label><input id="nom" maxlength="14" autocomplete="off"></div>
+        <div><label for="nom" id="l-nom">Ton pseudo</label><input id="nom" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="Écris ton pseudo"></div>
         <button type="button" class="fort" id="b-creer">Créer une partie</button>
         <form id="f-code">
           <input id="code-in" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Code de la partie" placeholder="Code d'un ami">
-          <button type="submit">Rejoindre</button>
+          <button type="submit" id="b-rejoindre">Rejoindre</button>
         </form>
+        <button type="button" class="lien" id="b-sans-lien" hidden>Retour au menu</button>
       </div>
     </div>
     <div class="coins"><button type="button" class="rond" id="b-retours" aria-label="Retours des joueurs (accès protégé)" title="Retours des joueurs">!</button><button type="button" class="rond" id="b-aide" aria-haspopup="dialog" aria-label="Aide" title="Aide">?</button></div>
@@ -285,7 +314,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 <dialog id="aide" aria-labelledby="aide-titre">
   <div class="tete">
     <div class="rang entre"><h2 class="titre" id="aide-titre">Comment jouer</h2><button type="button" class="lien" id="b-fermer">Fermer</button></div>
-    <div class="onglets" id="volets" role="tablist"><button type="button" role="tab" id="h-jouer" aria-controls="v-jouer">Jouer</button><button type="button" role="tab" id="h-salon" aria-controls="v-salon">Créer</button><button type="button" role="tab" id="h-points" aria-controls="v-points">Points</button><button type="button" role="tab" id="h-mobile" aria-controls="v-mobile">Sur mobile</button></div>
+    <div class="onglets" id="volets" role="tablist"><button type="button" role="tab" id="h-jouer" aria-controls="v-jouer">Jouer</button><button type="button" role="tab" id="h-points" aria-controls="v-points">Points</button></div>
   </div>
   <div class="volet" id="v-jouer" role="tabpanel" aria-labelledby="h-jouer">
     <p>Une phrase d'une musique s'affiche. Trouve l'artiste et le titre du morceau avant la fin du temps.</p>
@@ -297,36 +326,6 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
       <li><b>Après la réponse,</b> chacun appuie sur «&nbsp;Manche suivante&nbsp;». La partie attend tout le monde.</li>
     </ol>
     <p>Une erreur dans un morceau ? Après la réponse, appuie sur «&nbsp;Signaler le son&nbsp;».</p>
-  </div>
-  <div class="volet" id="v-salon" role="tabpanel" aria-labelledby="h-salon" hidden>
-    <ul>
-      <li><b>Créer :</b> écris ton pseudo, appuie sur «&nbsp;Créer une partie&nbsp;», puis envoie l'invitation ou le code. De 1 à 12 joueurs.</li>
-      <li><b>Rejoindre :</b> écris ton pseudo et le code de 5 lettres, puis appuie sur «&nbsp;Rejoindre&nbsp;».</li>
-    </ul>
-    <h3>Qui peut faire quoi avant la partie</h3>
-    <table>
-      <thead><tr><td></td><th scope="col">Hôte</th><th scope="col">Invité</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Mode, manches, temps</th><td>Choisit</td><td>Voit en direct</td></tr>
-        <tr><th scope="row">Artistes de la partie</th><td>Modifie</td><td>Modifie</td></tr>
-        <tr><th scope="row">Rajout d'artiste</th><td>Propose</td><td>Propose</td></tr>
-        <tr><th scope="row">Presets</th><td>Charge</td><td>Propose à l'hôte</td></tr>
-        <tr><th scope="row">Lancer la partie</th><td>Oui</td><td>Non</td></tr>
-      </tbody>
-    </table>
-    <h3>Les onglets</h3>
-    <ul>
-      <li><b>Artistes :</b> la sélection est commune. Appuie sur un nom pour l'exclure, encore une fois pour le remettre. Tout le monde voit le changement, et qui l'a fait.</li>
-      <li><b>Presets :</b> donne un nom à la sélection pour la garder dans ton navigateur. «&nbsp;Copier&nbsp;» en fait un texte à garder dans tes notes.</li>
-      <li><b>Rajout d'artiste :</b> propose un artiste qui manque. Son nom est noté dans une liste, ses sons n'entrent pas tout de suite dans le jeu.</li>
-    </ul>
-    <h3>Les modes</h3>
-    <ul>
-      <li><b>Au hasard :</b> n'importe quel passage du morceau.</li>
-      <li><b>Refrain :</b> tout le refrain. Le titre et l'artiste y sont cachés par •••.</li>
-      <li><b>Première phrase :</b> la première vraie phrase du morceau.</li>
-      <li><b>Un artiste :</b> l'hôte choisit un artiste, il faut trouver le titre le plus vite possible, sans indice.</li>
-    </ul>
   </div>
   <div class="volet" id="v-points" role="tabpanel" aria-labelledby="h-points" hidden>
     <p>L'artiste et le titre rapportent chacun :</p>
@@ -343,34 +342,6 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
       <li>Trouver un invité du morceau compte comme trouver l'artiste.</li>
       <li>Après 5 essais, une bonne réponse ne rapporte plus rien.</li>
       <li><b>Mode Un artiste :</b> le titre vaut 10 points au début, puis de moins en moins, jusqu'à 1.</li>
-    </ul>
-  </div>
-  <div class="volet" id="v-mobile" role="tabpanel" aria-labelledby="h-mobile" hidden>
-    <h3>Rejoindre avec un lien</h3>
-    <ol>
-      <li>Ouvre le lien d'invitation dans <b>Safari</b> sur iPhone, dans <b>Chrome</b> sur Android. Rien à installer.</li>
-      <li>Le code est déjà rempli. Écris ton pseudo, puis appuie sur «&nbsp;Rejoindre&nbsp;».</li>
-    </ol>
-    <h3>Avec le fichier du jeu, sans lien</h3>
-    <ul>
-      <li><b>Android :</b> enregistre le fichier, puis ouvre-le avec Chrome.</li>
-      <li><b>iPhone :</b> le fichier ne marche pas, il faut un lien.</li>
-    </ul>
-    <h3>Pendant la partie</h3>
-    <ul>
-      <li>Garde la page ouverte. L'écran reste allumé si ton téléphone le permet.</li>
-      <li>Si tu changes d'application, tu peux être déconnecté. Reviens sur la page : elle rejoint la partie toute seule, avec tes points.</li>
-    </ul>
-    <h3>Créer la partie depuis un téléphone</h3>
-    <ul>
-      <li>C'est possible, mais la partie tourne sur ton téléphone. Si tu quittes la page plus d'une minute, elle s'arrête pour tout le monde.</li>
-      <li>Envoie l'invitation, puis reviens vite sur la page. Si tu peux, crée plutôt la partie sur un ordinateur.</li>
-    </ul>
-    <h3>Ça ne se connecte pas</h3>
-    <ul>
-      <li>Passe du wifi à la 4G ou la 5G, ou l'inverse.</li>
-      <li>Recharge la page : tout le monde doit avoir la même version du jeu.</li>
-      <li>Coupe le bloqueur de pub sur la page.</li>
     </ul>
   </div>
 </dialog>
@@ -410,6 +381,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
     <div class="page" id="p-regles" role="tabpanel" aria-labelledby="o-regles">
       <p id="lecture" hidden></p>
       <div><label id="l-mode">Mode</label><div class="choix" id="c-mode" role="group" aria-labelledby="l-mode"></div><p id="mode-aide"></p></div>
+      <div id="z-ordre" hidden><label id="l-ordre">À trouver</label><div class="choix" id="c-ordre" role="group" aria-labelledby="l-ordre"></div><p id="ordre-aide"></p></div>
       <div id="z-cat"><div class="choix" id="c-cat" role="group" aria-label="Quelle musique"></div><p id="exclus"></p></div>
       <div id="z-artiste" hidden>
         <p id="choisi" class="titre" role="status"></p>
@@ -449,10 +421,9 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
       <form id="f-rajout">
         <label for="rajout">Un artiste manque ? Propose-le.</label>
         <input id="rajout" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Nom de l'artiste">
-        <div class="choix" id="c-rajout" role="group" aria-label="Musique FR ou US"></div>
         <button type="submit" id="b-rajout">Proposer</button>
       </form>
-      <p>Son nom est noté dans la liste. Ses sons n'entrent pas tout de suite dans le jeu.</p>
+      <p>Son nom est noté dans la liste, côté FR ou US selon la langue de ses paroles. Ses sons n'entrent pas tout de suite dans le jeu.</p>
       <p id="r-rajout" role="status"></p>
       <ul class="joueurs liste" id="l-rajout"></ul>
     </div>
@@ -474,7 +445,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
   <div class="piste"><div id="noir"></div></div>
   <div class="corps">
   <div class="scene">
-    <p id="qui" class="titre" hidden></p>
+    <div id="z-qui" hidden><p class="mini" id="l-qui"></p><p id="qui" class="titre"></p></div>
     <div id="zone-manche" class="scene">
       <div class="sous"><p id="enjeu"></p><p id="reste"></p></div>
       <form id="f-essai"><ul class="propos" id="propos" role="listbox" aria-label="Propositions" hidden></ul><input id="essai" role="combobox" aria-expanded="false" aria-controls="propos" aria-autocomplete="list" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Artiste ou titre" placeholder="Artiste ou titre"><button type="submit" class="fort">Valider</button></form>
@@ -483,9 +454,11 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
       <div class="rang"><button type="button" class="lien" id="b-passe">Je passe</button><button type="button" class="lien" id="b-reveler">Donner la réponse à tous</button></div>
     </div>
     <div id="zone-sol" class="scene" hidden>
-      <div><h2 id="s-titre"></h2><p id="s-avec"></p><p id="s-infos"></p><p id="s-feat"></p></div>
-      <p id="gain"></p>
-      <div class="rang"><button type="button" class="fort" id="b-suite">Manche suivante</button><span id="s-attend" role="status"></span><a id="s-genius" target="_blank" rel="noopener noreferrer">Voir sur Genius</a><a id="s-deezer" target="_blank" rel="noopener noreferrer">Écouter sur Deezer</a><button type="button" class="lien" id="b-signale" aria-expanded="false" aria-controls="f-signale">Signaler le son</button></div>
+      <div id="z-titre"><p class="mini">Titre</p><h2 id="s-titre"></h2><p id="s-avec"></p></div>
+      <dl id="infos"><div id="z-annee"><dt class="mini">Année de sortie</dt><dd id="s-annee"></dd></div><div id="z-feat"><dt class="mini">A déjà fait un feat avec</dt><dd id="s-feat"></dd></div></dl>
+      <section id="bilan"><h2>Ta manche</h2><ul id="cases"></ul><p id="gain"></p></section>
+      <div class="rang" id="suite"><button type="button" class="fort" id="b-suite">Manche suivante</button><span id="s-attend" role="status"></span></div>
+      <div class="rang" id="liens"><a id="s-deezer" target="_blank" rel="noopener noreferrer">Écouter sur Deezer</a><a id="s-genius" target="_blank" rel="noopener noreferrer">Voir sur Genius</a><button type="button" class="lien" id="b-signale" aria-expanded="false" aria-controls="f-signale">Signaler le son</button></div>
       <form id="f-signale" hidden>
         <p id="l-motifs">Quel est le problème ?</p>
         <div class="motifs" id="motifs" role="group" aria-labelledby="l-motifs"></div>
@@ -494,7 +467,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
       </form>
     </div>
   </div>
-  <ul class="joueurs" id="jeu-joueurs"></ul>
+  <section><h2 class="mini" id="l-scores"></h2><ul class="joueurs" id="jeu-joueurs"></ul></section>
   </div>
 </main>
 
@@ -512,7 +485,7 @@ details summary { padding: 12px 0; border-top: 1px solid var(--filet); font-size
 //     Duo dont les membres sont aussi dans la liste : Duo|Membre 1|Membre 2
 //     Si un autre artiste plus suivi porte le même nom, ajoute son numéro Deezer : Nom#numéro
 // ============================================================
-window.B = { VERSION: '19', signales: [] };
+window.B = { VERSION: '23', signales: [] };
 (function () {
   'use strict';
   const lire = (t) => t.trim().split('\n').map((l) => { const [n, ...alias] = l.trim().split('|'), [nom, id] = n.split('#'); return { nom, alias, id: id || '' }; });
@@ -705,7 +678,14 @@ window.B = { VERSION: '19', signales: [] };
       Deelee S
       Angèle
       Adèle Castillon
-      Casseurs Flowters|Orelsan|Gringe`),
+      Casseurs Flowters|Orelsan|Gringe
+      Aya Nakamura|Aya
+      Enchantée Julia
+      Édith Piaf|Piaf
+      Charles Aznavour|Aznavour
+      Le Dé#10034174
+      Jewel Usain
+      aupinard`),
     US: lire(`Eminem|Slim Shady
       Kendrick Lamar|Kendrick
       J. Cole|Cole
@@ -799,7 +779,13 @@ window.B = { VERSION: '19', signales: [] };
       Rich The Kid
       Westside Gunn
       XXXTENTACION|XXX
-      Chief Keef`),
+      Chief Keef
+      The Weeknd|TheWeeknd
+      Beyoncé
+      Frank Ocean
+      SZA
+      Rae Sremmurd
+      Zukenee`),
   };
   B.liste = (cat) => (cat === 'MIX' ? [...B.ARTISTES.FR, ...B.ARTISTES.US] : B.ARTISTES[cat] || []);
   B.garde = (ou, k, v) => { try { const s = window[ou]; if (v === undefined) return s.getItem(k); s.setItem(k, v); } catch (e) { /* stockage bloqué */ } return null; };
@@ -816,7 +802,16 @@ window.B = { VERSION: '19', signales: [] };
   const mots = (s) => String(s || '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/\$/g, 's').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
   const colle = (m) => { const v = m.filter((x) => !VIDES.has(x)); return (v.length ? v : m).join(''); };
   const cle = (s) => colle(mots(s));
-  const nu = (t) => String(t).replace(/\s*[([].*?[)\]]/g, '').replace(/\s+[-–]\s.*$/, '').replace(/\s+(feat|ft)\b.*$/i, '').trim() || String(t); // titre sans (…), ni « - Remaster », ni « feat. … »
+  // Numérotation devant le vrai titre : « 19h26 - La mort du disque », « CP_009_ Évidemment ».
+  const sansNumero = (t) => String(t).replace(/^(\d{1,2}\s?h\s?\d{2}\s+[-–—]|[A-Z]{1,4}_\d+_)\s*(?=\S)/, '');
+  const simple = (t) => sansNumero(t).replace(/\s*[([].*?[)\]]/g, '').replace(/\s+(feat|ft)\b.*$/i, '').trim(); // titre sans (…), ni « feat. … »
+  const nu = (t) => simple(t).replace(/\s+[-–—]\s.*$/, '').trim() || String(t); // la même chose jusqu'au tiret : sert à comparer et à chercher
+  // Titre à afficher : après un tiret, on retire une mention (« - Remastered », « - A COLORS SHOW »), mais on garde une vraie suite (« Montreal - Marseille »).
+  const MENTION = /\b(remaster\w*|colors|la rel[eè]ve|freestyle|live|radio|edit|version|feat|ft|bonus|prod|intro|outro|from|single|original\w*|mono|stereo|explicit|session|soundtrack|remix|mix|mixed|demo|extrait|tir[eé]e? de|du film|s\d+-?e\d+)\b/i;
+  const coupe = (t) => { const s = simple(t), i = s.search(/\s+[-–—]\s/); return i < 1 ? [s] : [s.slice(0, i).trim(), s.slice(i).replace(/^\s+[-–—]\s+/, '').trim()]; };
+  const beau = (t) => { const [a, b] = coupe(t); return (b && !MENTION.test(b) ? simple(t) : a) || String(t); };
+  // Tout ce qui vaut comme titre dans une réponse, et ne doit pas se voir dans l'extrait.
+  const formes = (t) => { const [a, b] = coupe(t); return [...new Set([String(t), beau(t), a, b && !MENTION.test(b) ? b : ''])].filter((x) => cle(x).length > 1); };
   function ecart(a, b) {
     let p = Array.from({ length: b.length + 1 }, (_, i) => i);
     for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
@@ -844,7 +839,7 @@ window.B = { VERSION: '19', signales: [] };
   const surnoms = (nom) => { const a = connu(nom); return a ? [nom, a.nom, ...a.alias] : [nom]; };
   // Une saisie peut contenir l'artiste, le titre, ou les deux. Sur un feat, chaque artiste crédité est une bonne réponse.
   function juge(saisie, m) {
-    const M = mots(saisie), I = (m.invites || []).flatMap(surnoms).map(cle).filter(Boolean), A = [m.artiste, ...(m.alias || [])].map(cle).filter(Boolean).concat(I), T = [m.titre, nu(m.titre)].map(cle).filter(Boolean), k = colle(M);
+    const M = mots(saisie), I = (m.invites || []).flatMap(surnoms).map(cle).filter(Boolean), A = [m.artiste, ...(m.alias || [])].map(cle).filter(Boolean).concat(I), T = [m.titre, nu(m.titre), ...formes(m.long || m.titre)].map(cle).filter(Boolean), k = colle(M);
     if (!M.length) return { artiste: false, titre: false };
     const r = { artiste: teste(k, A), titre: teste(k, T) }; r.invite = r.artiste && teste(k, I);
     if (!r.artiste && !r.titre) for (let i = 1; i < M.length; i++) {
@@ -854,6 +849,11 @@ window.B = { VERSION: '19', signales: [] };
     return r;
   }
   const contient = (ligne, noms) => { const l = ' ' + mots(ligne).join(' ') + ' '; return noms.some((n) => { const k = mots(n).join(' '); return k.length > 1 && l.includes(' ' + k + ' '); }); };
+  // Les paroles écrivent parfois le titre de travers. Une faute compte comme le mot du titre, à partir de 6 lettres : deux lettres voisines
+  // échangées (« betlheem » pour « Bethleem ») ou une lettre en moins (« microbe » pour « Microbes »). Tout autre mot reste visible.
+  const faute = (w, x) => { let i = 0; while (i < w.length && w[i] === x[i]) i++; return w.slice(i) === x.slice(i + 1) || (w[i] === x[i + 1] && w[i + 1] === x[i] && w.slice(i + 2) === x.slice(i + 2)); };
+  const memeMot = (w, x) => w === x || (x.length > 5 && w[0] === x[0] && w.replace(/\D/g, '') === x.replace(/\D/g, '') && faute(w, x));
+  const trahit = (ligne, noms) => { const W = mots(ligne); return noms.some((n) => { const M = mots(n); return M.join(' ').length > 1 && W.some((_, i) => i + M.length <= W.length && M.every((x, j) => memeMot(W[i + j], x))); }); };
   const pioche = (a) => a[Math.floor(Math.random() * a.length)];
   const melange = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -877,7 +877,7 @@ window.B = { VERSION: '19', signales: [] };
     const W = [...ligne.matchAll(/[\p{L}\p{M}\p{N}$]+/gu)].map((m) => ({ k: mots(m[0]).join(''), d: m.index, f: m.index + m[0].length })).filter((w) => w.k), T = new Array(ligne.length).fill(false);
     for (const n of noms) {
       const M = mots(n); if (M.join(' ').length < 2) continue;
-      for (let i = 0; i + M.length <= W.length; i++) if (M.every((x, j) => W[i + j].k === x)) T.fill(true, W[i].d, W[i + M.length - 1].f);
+      for (let i = 0; i + M.length <= W.length; i++) if (M.every((x, j) => memeMot(W[i + j].k, x))) T.fill(true, W[i].d, W[i + M.length - 1].f);
     }
     return [...ligne.matchAll(/[\s\S]/g)].map((m) => (!T[m.index] ? m[0] : T[m.index - 1] ? '' : '•••')).join('');
   }
@@ -913,11 +913,11 @@ window.B = { VERSION: '19', signales: [] };
     const L = G.flat(), b = bloc(G, L); if (!b) return null;
     const plein = L.slice(b.i, b.i + b.n), extrait = plein.map((l) => cache(l, interdits)), t = extrait.join(' '), reste = new Set(mots(sansCris(t)).filter((x) => !BRUITS.has(x)));
     // Trop peu de mots une fois le titre caché, ou titre encore visible : on change de morceau.
-    if (t.length > 1000 || !(reste.size >= 8 || (reste.size >= 4 && extrait.some(vraie))) || extrait.some((l) => contient(l, interdits))) return null;
+    if (t.length > 1000 || !(reste.size >= 8 || (reste.size >= 4 && extrait.some(vraie))) || extrait.some((l) => trahit(l, interdits))) return null;
     // Indice : la ligne juste avant ou juste après un passage du refrain, de préférence sans le titre. Sinon il est caché aussi.
     const K = new Set(plein.map(cle)), V = [];
-    for (const p of new Set([b.i, ...b.places])) for (const sens of ['avant', 'apres']) { const v = L[sens === 'avant' ? p - 1 : p + b.n]; if (v && !K.has(cle(v)) && v.length <= 110) V.push({ voisine: cache(v, interdits), sens, net: !contient(v, interdits) }); }
-    const v = melange(V.filter((x) => mots(x.voisine).length > 1 && !contient(x.voisine, interdits))).sort((x, y) => y.net - x.net)[0];
+    for (const p of new Set([b.i, ...b.places])) for (const sens of ['avant', 'apres']) { const v = L[sens === 'avant' ? p - 1 : p + b.n]; if (v && !K.has(cle(v)) && v.length <= 110) V.push({ voisine: cache(v, interdits), sens, net: !trahit(v, interdits) }); }
+    const v = melange(V.filter((x) => mots(x.voisine).length > 1 && !trahit(x.voisine, interdits))).sort((x, y) => y.net - x.net)[0];
     return v ? { extrait, plein, voisine: v.voisine, sens: v.sens } : null;
   }
   // Mode première phrase : si elle donne la réponse, on change de morceau plutôt que de montrer la deuxième.
@@ -928,9 +928,9 @@ window.B = { VERSION: '19', signales: [] };
   }
   // Choisit 1 ou 2 lignes à montrer et, au hasard, celle d'avant ou d'après pour l'indice.
   function choisir(texte, noms, titre, mode) {
-    const interdits = [...noms, titre, nu(titre)].filter((x) => cle(x).length > 1), C = [];
+    const interdits = [...noms, ...formes(titre)].filter((x) => cle(x).length > 1), C = [];
     if (mode === 'refrain') return refrain(groupes(texte), interdits);
-    if (mode === 'debut') return debut(groupes(texte).flat(), (l) => !contient(l, interdits));
+    if (mode === 'debut') return debut(groupes(texte).flat(), (l) => !trahit(l, interdits));
     for (const s of suites(texte)) for (const n of [2, 1]) {
       if (n === 1 && s.length > 2) continue;
       for (let i = 0; i + n <= s.length; i++) for (const sens of ['avant', 'apres']) {
@@ -938,7 +938,7 @@ window.B = { VERSION: '19', signales: [] };
         if (!v || e.includes(v) || new Set(e).size < n) continue;
         if (t.length < 28 || t.length > 150 || mots(t).length < 6 || mots(v).length < 3 || v.length > 110) continue;
         if (new Set(mots(t)).size < mots(t).length * 0.6) continue; // trop répétitif
-        if (contient(t, interdits) || contient(v, interdits)) continue;
+        if (trahit(t, interdits) || trahit(v, interdits)) continue;
         C.push({ extrait: e, voisine: v, sens });
       }
     }
@@ -963,7 +963,10 @@ window.B = { VERSION: '19', signales: [] };
   }
   const suggere = (q, o) => trouve(q, B.liste(o.cat).filter((a) => !(o.sans || []).includes(a.nom)).map((a) => [[a.nom, ...a.alias], a.nom]));
   const suggereTitre = (q, T) => trouve(q, (T || []).map((t) => [[t], t]));
-  B.Texte = { mots, plat, cle, nu, proche, connu, duo, surnoms, suggere, suggereTitre, juge, contient, suites, choisir, pioche, melange };
+  // Langue des paroles, d'après les petits mots : le jeu range ainsi un artiste proposé côté FR ou côté US.
+  const PETITS = { FR: new Set('je tu il elle on nous vous les des une dans pas que qui pour est sur mon ma mes ton ta tes et ou mais avec tout plus suis fait ca c j l qu'.split(' ')), US: new Set('i you he she we they the and my your to it that is of in for with but this just all me be so what when don ll ve re got'.split(' ')) };
+  const langue = (texte) => { const n = { FR: 0, US: 0 }; for (const m of mots(texte)) for (const k of ['FR', 'US']) if (PETITS[k].has(m)) n[k]++; return n.FR > n.US ? 'FR' : 'US'; };
+  B.Texte = { mots, plat, cle, nu, beau, langue, proche, connu, duo, surnoms, suggere, suggereTitre, juge, contient, suites, choisir, pioche, melange };
 })();
 
 // ============================================================
@@ -973,11 +976,14 @@ window.B = { VERSION: '19', signales: [] };
 // ============================================================
 (function () {
   'use strict';
-  const { cle, nu, proche, connu, duo, surnoms, contient, choisir, pioche, melange } = B.Texte, dodo = (ms) => new Promise((r) => setTimeout(r, ms));
+  const { cle, nu, beau, langue, proche, connu, duo, surnoms, suggere, contient, choisir, pioche, melange } = B.Texte, dodo = (ms) => new Promise((r) => setTimeout(r, ms));
   const reseau = (m) => Object.assign(new Error(m), { reseau: true });
   const HORS = /remix|\blive\b|version|\bskit\b|interlude|instrumental|snippet|\bdemo\b|acoustic|acoustique|a ?cappella|\bmix\b|sped up|slowed|karaok|\bedit\b/i;
   // Un feat est « connu » s'il est dans la liste du jeu, ou s'il a au moins tant de fans sur Deezer.
   const CONNU = { US: 500000, FR: 100000 };
+  // Une date avant 1979 est une erreur des bases de données, sauf pour les artistes d'avant : de telle à telle année.
+  // Hors de leur période, c'est la date d'une réédition : le morceau est laissé de côté plutôt que d'afficher une fausse année.
+  const PERIODE = [1979, 9999], PERIODES = { edithpiaf: [1935, 1963], charlesaznavour: [1948, 1980] };
   const ids = new Map(), tops = new Map(), fans = new Map(), files = {}; let num = 0, donnes = {};
   try { donnes = JSON.parse(B.garde('localStorage', 'topline-feats')) || {}; } catch (e) { /* on repart de zéro */ }
 
@@ -1054,7 +1060,7 @@ window.B = { VERSION: '19', signales: [] };
     },
     // Deezer donne parfois la date d'une réédition. On garde la plus ancienne, en demandant aussi à MusicBrainz, sinon à iTunes.
     async annee(nom, s) {
-      const t = cle(nu(s.title)), a = cle(nom), sur = (y) => y > 1978, d = parseInt((await this.deezer('/track/' + s.id)).release_date, 10);
+      const t = cle(nu(s.title)), a = cle(nom), [de, fin] = PERIODES[a] || PERIODE, sur = (y) => y >= de && y <= fin, d = parseInt((await this.deezer('/track/' + s.id)).release_date, 10);
       let ans = [];
       try {
         const q = `recording:"${nu(s.title).replace(/["\\]/g, ' ')}" AND artist:"${nom.replace(/["\\]/g, ' ')}"`, r = await this.json(`https://musicbrainz.org/ws/2/recording?${new URLSearchParams({ query: q, fmt: 'json', limit: 50 })}`, 5000, 1100, 3);
@@ -1067,25 +1073,27 @@ window.B = { VERSION: '19', signales: [] };
       if (sur(d)) ans.push(d);
       return ans.length ? Math.min(...ans) : 0;
     },
-    // Artiste proposé : existe-t-il sur Deezer, a-t-il assez de morceaux et de paroles pour jouer ? Donne son vrai nom.
+    // Artiste proposé : existe-t-il sur Deezer, a-t-il assez de morceaux et de paroles pour jouer ? Donne son vrai nom et son côté, FR ou US.
     async verifie(nom) {
       const non = (t) => Object.assign(new Error(t), { clair: true }), k = cle(nom), note = (x) => x.nb_fan * (cle(x.name) === k ? 20 : 1);
       const deja = (n) => { const a = connu(n); if (a) throw Object.assign(non(`${a.nom} est déjà dans le jeu.`), { deja: true }); };
       deja(nom);
       const L = (await this.deezer('/search/artist', { q: nom, limit: 15 })).data || [], x = L.filter((y) => cle(y.name) && proche(k, cle(y.name))).sort((p, q) => note(q) - note(p))[0];
-      if (!x) throw non(`« ${nom} » est introuvable sur Deezer. Vérifie l'orthographe.`);
+      // Nom incomplet ou mal écrit : on propose l'artiste du jeu, sinon l'artiste suivi sur Deezer, qui y ressemble.
+      const la = suggere(nom, { cat: 'MIX' })[0], autre = L.find((y) => y !== x && y.nb_fan > 1000), idee = la ? ` Tu penses à ${la} ? C'est déjà dans le jeu.` : autre ? ` Tu penses à ${autre.name} ?` : '';
+      if (!x) throw non(`« ${nom} » est introuvable sur Deezer.${idee || ' Vérifie l\'orthographe.'}`);
       deja(x.name);
       const sons = this.jouables(await this.top(x.id), x.id);
-      if (sons.length < 5) throw non(`${x.name} n'a pas assez de morceaux sur Deezer.`);
-      for (const s of sons.slice(0, 5)) if (choisir((await this.paroles(x.name, s)).texte, [x.name], s.title)) return x.name;
-      throw non(`On ne trouve pas les paroles de ${x.name}.`);
+      if (sons.length < 5) throw non(`${x.name} n'a pas assez de morceaux sur Deezer.${idee}`);
+      for (const s of sons.slice(0, 5)) { const { texte } = await this.paroles(x.name, s); if (choisir(texte, [x.name], s.title)) return { nom: x.name, cat: langue(texte) }; }
+      throw non(`On ne trouve pas les paroles de ${x.name}.${idee}`);
     },
     // Rend un morceau, null si rien ne convient cette fois, false si tous les sons de l'artiste sont déjà sortis.
     async manche(a, deja, cat, mode) {
       const x = await this.artiste(a); if (!x) return false;
       // Mode « Un artiste » : pas d'indice, donc pas besoin de feat ni d'année sûre. Artiste sans aucun feat sur Deezer : cet indice est fermé.
       const seul = mode === 'artiste', top = await this.top(x.id), noms = [a.nom, ...a.alias], feats = seul ? [] : this.feats(top, x.id, noms);
-      const exclus = B.signales.filter((r) => r.artiste === a.nom).map((r) => cle(r.titre)), sons = this.jouables(top, x.id), titres = sons.map((s) => nu(s.title));
+      const exclus = B.signales.filter((r) => r.artiste === a.nom).map((r) => cle(nu(r.titre))), sons = this.jouables(top, x.id), titres = sons.map((s) => beau(s.title));
       const neufs = (vus) => sons.filter((s) => !vus.has(s.id) && !exclus.includes(cle(nu(s.title))));
       let L = neufs(deja.sons); if (!L.length) L = neufs(deja.partie); // tous ses sons sont déjà sortis : on reprend ceux des parties d'avant
       if (!L.length) return false;
@@ -1095,7 +1103,7 @@ window.B = { VERSION: '19', signales: [] };
         const invites = this.invites(s), I = invites.map(cle), autres = feats.filter((f) => !I.includes(cle(f.nom))); if (feats.length && !autres.length) continue;
         const p = await this.paroles(x.name, s), c = choisir(p.texte, [...noms, ...invites.flatMap(surnoms)], s.title, mode); if (!c) continue;
         const [an, F] = await Promise.all([this.annee(x.name, s), seul ? [] : this.featsConnus(autres, cat)]); if (!an && !seul) continue;
-        return Object.assign(c, { artiste: a.nom, alias: [x.name, ...a.alias], titre: nu(s.title), titres, invites, annee: an, feat: F.length ? this.feat(a.nom, F) : '', lien: s.link || '', lrclib: p.id });
+        return Object.assign(c, { artiste: a.nom, alias: [x.name, ...a.alias], titre: beau(s.title), long: s.title, titres, invites, annee: an, feat: F.length ? this.feat(a.nom, F) : '', lien: s.link || '', lrclib: p.id });
       }
       return null;
     },
@@ -1125,9 +1133,11 @@ window.B = { VERSION: '19', signales: [] };
   'use strict';
   // t : secondes par manche, 0 = temps illimité (la partie n'avance alors que quand les joueurs le décident)
   // points : par bonne réponse (artiste, titre), doublés sans indice. essais : réponses par manche qui peuvent rapporter.
-  const R = (B.REGLES = { points: 5, essais: 5, rajouts: 100, signales: 300, presets: 40, retours: 300, faits: 6, mini: 5, max: 12, cats: ['FR', 'US', 'MIX'], modes: ['hasard', 'refrain', 'debut', 'artiste'], rapide: 10, n: [5, 10, 15, 30, 50, 100], t: [30, 45, 60, 0], reprises: 5, pause: 4 });
+  const R = (B.REGLES = { points: 5, essais: 5, rajouts: 100, signales: 300, presets: 40, retours: 300, faits: 6, mini: 5, max: 12, cats: ['FR', 'US', 'MIX'], modes: ['hasard', 'refrain', 'debut', 'artiste'], ordres: ['ensemble', 'artiste'], rapide: 10, n: [5, 10, 15, 30, 50, 100], t: [30, 45, 60, 0], reprises: 5, pause: 4 });
   // reprises, pause : si un morceau ne charge pas en cours de partie, nombre de nouveaux essais et secondes d'attente entre deux.
   // Mode « Un artiste » : on part de R.rapide points, qui baissent jusqu'à 1 sur la durée de la manche (sur 60 s en temps illimité).
+  // Mode « Refrain », au choix de l'hôte : artiste et titre en même temps, ou l'artiste avant le titre.
+  R.artisteAvant = (o) => o.mode === 'refrain' && o.ordre === 'artiste';
   R.course = (t) => (t || 60) * 1000;
   R.vitesse = (ecoule, t) => Math.max(1, R.rapide - Math.floor(ecoule / (R.course(t) / R.rapide)));
   // Problèmes qu'on peut signaler. hors : le son ne ressort plus. mode : proposé seulement dans ce mode.
@@ -1156,7 +1166,7 @@ window.B = { VERSION: '19', signales: [] };
     propre(e) {
       if (!e || typeof e !== 'object') return null;
       const base = { type: e.type, par: court(e.par, 14) || 'Joueur', date: court(e.date, 30) };
-      if (e.type === 'artiste') return court(e.nom, 60) && ['FR', 'US'].includes(e.cat) ? Object.assign(base, { nom: court(e.nom, 60), cat: e.cat, ok: !!e.ok, txt: court(e.txt, 160) }) : null;
+      if (e.type === 'artiste') return court(e.nom, 60) ? Object.assign(base, { nom: court(e.nom, 60), cat: ['FR', 'US'].includes(e.cat) ? e.cat : '', ok: !!e.ok, txt: court(e.txt, 160) }) : null;
       if (e.type !== 'son' || !court(e.artiste, 80) || !court(e.titre, 160)) return null;
       return Object.assign(base, { motif: Object.hasOwn(R.motifs, e.motif) ? e.motif : '', mot: court(e.mot, 200), artiste: court(e.artiste, 80), titre: court(e.titre, 160), invites: courts(e.invites, 4, 80), annee: court(e.annee, 4), feat: court(e.feat, 80), mode: R.modes.includes(e.mode) ? e.mode : '', extrait: courts(e.extrait, 2, 160), rates: courts(e.rates, 10, 80), deezer: /^https:\/\/www\.deezer\.com\/track\/\d+$/.test(e.deezer) ? e.deezer : '', lrclib: /^\d{1,12}$/.test(e.lrclib) ? String(e.lrclib) : '' });
     },
@@ -1183,7 +1193,7 @@ window.B = { VERSION: '19', signales: [] };
         T.push(`Signalé par ${e.par}, ${jour(e.date)}`);
       });
       if (A.length) T.push('', '--- ARTISTES PROPOSÉS ---');
-      A.forEach((e, i) => T.push('', `[ARTISTE ${i + 1}] ${e.nom}`, `Catégorie : ${e.cat}`, `Vérification : ${e.ok ? 'jouable, à ajouter à la liste du jeu' : 'problème, ' + (e.txt || 'raison inconnue')}`, `Proposé par ${e.par}, ${jour(e.date)}`));
+      A.forEach((e, i) => T.push('', `[ARTISTE ${i + 1}] ${e.nom}`, `Catégorie : ${e.cat || 'inconnue'}`, `Vérification : ${e.ok ? 'jouable, à ajouter à la liste du jeu' : 'problème, ' + (e.txt || 'raison inconnue')}`, `Proposé par ${e.par}, ${jour(e.date)}`));
       return [...T, '', '===== FIN DES RETOURS ====='].join('\n');
     },
   };
@@ -1206,7 +1216,7 @@ window.B = { VERSION: '19', signales: [] };
     },
   };
   B.Partie = class {
-    constructor({ tirer, verifie, maj, note = () => {}, ms = 1000 }) { Object.assign(this, { tirer, verifie, maj, note, ms, J: new Map(), ph: 'salon', i: 0, tour: 0, err: '', fini: false, depart: 0, hote: '', faits: [], o: { cat: 'MIX', mode: 'hasard', artiste: '', n: 10, t: 45, sans: [] }, deja: { sons: new Set(), partie: new Set(), artistes: [] }, plus: [], num: 0, m: null, suivant: null }); }
+    constructor({ tirer, verifie, maj, note = () => {}, ms = 1000 }) { Object.assign(this, { tirer, verifie, maj, note, ms, J: new Map(), ph: 'salon', i: 0, tour: 0, err: '', fini: false, depart: 0, hote: '', faits: [], o: { cat: 'MIX', mode: 'hasard', ordre: 'ensemble', artiste: '', n: 10, t: 45, sans: [] }, deja: { sons: new Set(), partie: new Set(), artistes: [] }, plus: [], num: 0, m: null, suivant: null }); }
     // En mode « Un artiste », l'artiste est donné : il ne reste que le titre à trouver.
     zero(p) { Object.assign(p, { art: this.o.mode === 'artiste', tit: false, temps: 0, passe: false, pret: false, gain: 0, ind: new Set(), dits: new Set(), rates: [], sig: '' }); }
     // Lance le chrono d'une étape, sauf en temps illimité.
@@ -1246,11 +1256,12 @@ window.B = { VERSION: '19', signales: [] };
       const avant = Object.assign({}, this.o);
       if (R.cats.includes(o.cat)) this.o.cat = o.cat;
       if (R.modes.includes(o.mode)) this.o.mode = o.mode;
+      if (R.ordres.includes(o.ordre)) this.o.ordre = o.ordre;
       if (B.liste('MIX').some((a) => a.nom === o.artiste)) this.o.artiste = o.artiste;
       if (R.n.includes(o.n)) this.o.n = o.n;
       if (R.t.includes(o.t)) this.o.t = o.t;
       if (Array.isArray(o.sans)) this.o.sans = B.liste('MIX').map((a) => a.nom).filter((n) => o.sans.includes(n));
-      const regles = {}; for (const k of ['mode', 'artiste', 'cat', 'n', 't']) if (this.o[k] !== avant[k]) regles[k] = this.o[k];
+      const regles = {}; for (const k of ['mode', 'ordre', 'artiste', 'cat', 'n', 't']) if (this.o[k] !== avant[k]) regles[k] = this.o[k];
       if (preset) this.fait(this.hote, preset); else if (Object.keys(regles).length) this.fait(this.hote, { regles });
       this.err = ''; this.maj();
     }
@@ -1301,8 +1312,12 @@ window.B = { VERSION: '19', signales: [] };
       const p = this.J.get(id), t = performance.now();
       if (!p || this.ph !== 'manche' || p.passe || t - (p.der || -1e9) < 250) return null;
       p.der = t; txt = String(txt || '').slice(0, 160);
-      const j = B.Texte.juge(txt, this.m), a = j.artiste && !p.art, ti = j.titre && !p.tit, k = B.Texte.cle(txt);
+      const j = B.Texte.juge(txt, this.m), k = B.Texte.cle(txt);
       if (!k) return null;
+      // L'artiste avant le titre : un titre donné trop tôt est traité comme n'importe quel mauvais artiste, sans dire qu'il est bon.
+      // Il peut être redonné ensuite sans coûter un autre essai. Artiste et titre dans la même réponse : les deux comptent.
+      if (R.artisteAvant(this.o) && !p.art && !j.artiste) j.titre = false;
+      const a = j.artiste && !p.art, ti = j.titre && !p.tit;
       if (!a && !ti && (j.artiste || j.titre || p.dits.has(k))) return { deja: true, txt }; // une redite ne coûte pas d'essai
       const v = this.vaut(p); p.dits.add(k); if (!a && !ti && p.rates.length < 10) p.rates.push(txt);
       if (a) { p.gain += v; p.art = true; }
@@ -1319,21 +1334,21 @@ window.B = { VERSION: '19', signales: [] };
     }
     ecoule() { return ((performance.now() - this.depart) / this.ms) * 1000; } // temps depuis le début de la manche, en millisecondes
     // Rajout d'artiste : tout le monde propose, le jeu vérifie le nom et le note dans le carnet. Rien n'entre dans le jeu tout seul.
-    async propose(id, nom, cat) {
+    async propose(id, nom) {
       const p = this.J.get(id), non = (txt) => ({ ok: false, txt }); nom = String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 40);
       if (!p || this.ph !== 'salon') return non('Les propositions se font avant de lancer la partie.');
-      if (!B.Texte.cle(nom) || !['FR', 'US'].includes(cat)) return non('Écris le nom d\'un artiste.');
+      if (!B.Texte.cle(nom)) return non('Écris le nom d\'un artiste.');
       if (p.attend) return non('Une vérification est déjà en cours.');
-      const note = (n, ok, txt) => this.note({ type: 'artiste', nom: n, cat, ok, txt, par: p.nom, date: new Date().toISOString() });
+      const note = (n, cat, txt) => this.note({ type: 'artiste', nom: n, cat, ok: !!cat, txt, par: p.nom, date: new Date().toISOString() });
       p.attend = true;
       try {
-        const vrai = await this.verifie(nom);
+        const { nom: vrai, cat } = await this.verifie(nom);
         if (this.plus.some((a) => a.nom === vrai)) return { ok: true, txt: `${vrai} est déjà dans la liste.` };
-        this.plus = [...this.plus, { nom: vrai, cat, par: p.nom }].slice(-R.rajouts); note(vrai, true, ''); if (this.ph === 'salon') this.fait(id, { rajout: vrai }); this.maj(); return { ok: true, txt: `${vrai} est noté dans la liste.` };
+        this.plus = [...this.plus, { nom: vrai, cat, par: p.nom }].slice(-R.rajouts); note(vrai, cat, ''); if (this.ph === 'salon') this.fait(id, { rajout: vrai }); this.maj(); return { ok: true, txt: `${vrai} est noté dans la liste, côté ${cat}.` };
       } catch (e) {
         if (!e.clair) return non('Vérification impossible pour le moment. Réessaie dans un instant.');
         if (e.deja) return non(e.message);
-        note(nom, false, e.message); return non(e.message + ' C\'est noté quand même.');
+        note(nom, '', e.message); return non(e.message + ' C\'est noté quand même.');
       } finally { p.attend = false; }
     }
     // Un signalement par joueur et par manche, noté dans le carnet. Si le son lui-même est mauvais, il ne ressort plus chez l'hôte, qui peut le remettre.
@@ -1530,7 +1545,8 @@ window.B = { VERSION: '19', signales: [] };
   const garde = B.garde;
   // Artistes proposés reçus de l'hôte : on ne garde que ce qui a la bonne forme.
   const propre = (L) => (Array.isArray(L) ? L : []).filter((a) => a && typeof a.nom === 'string' && a.nom && B.ARTISTES[a.cat]).slice(0, R.rajouts).map((a) => ({ nom: a.nom.slice(0, 60), cat: a.cat, par: N.nom(a.par) }));
-  const CATS = { FR: 'FR', US: 'US', MIX: 'US & FR' }, MODES = { hasard: 'Au hasard', refrain: 'Refrain', debut: 'Première phrase', artiste: 'Un artiste' };
+  const CATS = { FR: 'FR', US: 'US', MIX: 'US & FR' }, MODES = { hasard: 'Au hasard', refrain: 'Refrain', debut: 'Première phrase', artiste: 'Un artiste' }, ORDRES = { ensemble: 'Artiste et titre en même temps', artiste: 'Artiste avant le titre' };
+  const SUITES = { ensemble: 'Tu peux trouver l\'artiste ou le titre en premier.', artiste: 'Le titre ne compte qu\'une fois l\'artiste trouvé.' };
   const AIDES = { hasard: 'N\'importe quel passage du morceau.', refrain: 'Tout le refrain. Si le titre ou l\'artiste est dedans, il est caché par •••.', debut: 'La première vraie phrase du morceau.', artiste: 'Tu choisis l\'artiste. Il faut trouver le titre le plus vite possible, sans indice.' };
   // Couleur de la page : celle de la catégorie, ou de l'artiste choisi en mode « Un artiste ».
   const teinte = (o) => (o.mode === 'artiste' && o.artiste ? (B.liste('FR').some((a) => a.nom === o.artiste) ? 'FR' : 'US') : CATS[o.cat] ? o.cat : 'MIX');
@@ -1565,12 +1581,27 @@ window.B = { VERSION: '19', signales: [] };
 
   // ---------- accueil ----------
   function accueil(err) { V = P = moi = null; manche = ''; clearTimeout(reprise); retour = 0; document.body.dataset.cat = 'MIX'; texte('erreur', err || ''); montre('erreur', !!err); rajoute({ txt: '' }); $('pool-q').value = $('preset').value = $('colle').value = $('artiste').value = ''; texte('r-artiste', ''); texte('r-preset', ''); onglet('regles'); ecran('accueil'); }
-  $('nom').value = garde('localStorage', 'topline-nom') || '';
-  const profil = () => { const n = N.nom($('nom').value); garde('localStorage', 'topline-nom', n); return { cle: maCle, nom: n }; };
+  // « Joueur » était le nom donné d'office à qui n'en mettait pas : on le redemande.
+  $('nom').value = (garde('localStorage', 'topline-nom') || '').replace(/^Joueur$/, '');
+  // Sans pseudo, on ne crée pas et on ne rejoint pas : le jeu le demande.
+  const profil = () => {
+    if (!$('nom').value.trim()) { accueil('Écris ton pseudo pour commencer.'); $('nom').focus(); return null; }
+    const n = N.nom($('nom').value); garde('localStorage', 'topline-nom', n); return { cle: maCle, nom: n };
+  };
+  // Arrivée par un lien d'invitation (adresse finie par #CODE) : l'accueil ne montre que le pseudo et le bouton pour rejoindre.
+  const REGLE = $('regle').textContent;
+  function invitation(c) {
+    const la = !!c; if (la) $('code-in').value = c;
+    $('accueil').classList.toggle('lie', la); $('b-rejoindre').classList.toggle('fort', la); texte('b-rejoindre', la ? 'Rejoindre la partie' : 'Rejoindre');
+    texte('l-nom', la ? 'Choisis ton pseudo' : 'Ton pseudo'); texte('regle', la ? `On t'attend dans la partie ${c}.` : REGLE);
+    for (const id of ['b-creer', 'code-in']) montre(id, !la); montre('b-sans-lien', la);
+  }
+  $('b-sans-lien').onclick = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse gardée */ } $('code-in').value = ''; invitation(''); accueil(); };
+  $('nom').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && $('code-in').value.trim()) { e.preventDefault(); $('f-code').requestSubmit(); } };
   const attente = (t) => { texte('attente-txt', t); ecran('attente'); };
 
   $('b-creer').onclick = () => {
-    const prof = profil(); attente('On ouvre la partie');
+    const prof = profil(); if (!prof) return; attente('On ouvre la partie');
     B.signales = []; try { B.signales = JSON.parse(garde('localStorage', 'topline-signales')).filter((r) => r && r.artiste && r.titre).map((r) => ({ artiste: String(r.artiste), titre: String(r.titre), motif: Object.hasOwn(R.motifs, r.motif) ? r.motif : '', par: N.nom(r.par) })); } catch (e) { /* aucun son signalé */ }
     P = new B.Partie({ tirer: (o, deja) => B.Source.tirer(o, deja), verifie: (nom) => B.Source.verifie(nom), maj: diffuse, note: (e) => { B.Carnet.ajoute(e); for (const id of N.invites.keys()) N.a(id, { k: 'jo', v: e }); } });
     $('z-presets').open = true;
@@ -1584,7 +1615,7 @@ window.B = { VERSION: '19', signales: [] };
   function diffuse() { if (!P || !moi) return; for (const id of N.invites.keys()) N.a(id, { k: 'st', v: P.vue(id) }); affiche(P.vue(moi)); }
   function traite(id, m) {
     if (!P) return;
-    if (m.k === 't') { const r = P.essai(id, m.t); if (r) { if (id === moi) resultat(r); else N.a(id, { k: 'res', v: r }); } } else if (m.k === 'i') P.indice(id, m.i); else if (m.k === 'x') P.passe(id); else if (m.k === 'r') P.signale(id, m.m, m.d); else if (m.k === 's') P.pret(id); else if (m.k === 'g') P.trie(id, m.n, m.g); else if (m.k === 'ps') P.partage(id, m.v); else if (m.k === 'a') P.propose(id, m.a, m.c).then((r) => { if (id === moi) rajoute(r); else N.a(id, { k: 'raj', v: r }); });
+    if (m.k === 't') { const r = P.essai(id, m.t); if (r) { if (id === moi) resultat(r); else N.a(id, { k: 'res', v: r }); } } else if (m.k === 'i') P.indice(id, m.i); else if (m.k === 'x') P.passe(id); else if (m.k === 'r') P.signale(id, m.m, m.d); else if (m.k === 's') P.pret(id); else if (m.k === 'g') P.trie(id, m.n, m.g); else if (m.k === 'ps') P.partage(id, m.v); else if (m.k === 'a') P.propose(id, m.a).then((r) => { if (id === moi) rajoute(r); else N.a(id, { k: 'raj', v: r }); });
   }
   const agir = (m) => { if (P) traite(moi, m); else N.dire(m); };
 
@@ -1592,7 +1623,8 @@ window.B = { VERSION: '19', signales: [] };
     e.preventDefault();
     const c = $('code-in').value.toUpperCase().replace(/[^A-Z]/g, '');
     if (c.length !== 5) { accueil('Le code fait 5 lettres.'); $('code-in').focus(); return; }
-    codeP = c; $('z-presets').open = false; attente('On rejoint ' + c); rejoint(c, profil());
+    const prof = profil(); if (!prof) return;
+    codeP = c; $('z-presets').open = false; attente('On rejoint ' + c); rejoint(c, prof);
   };
   // Un invité coupé (téléphone en veille, autre application, réseau qui saute) revient tout seul, avec ses points.
   // Il réessaie pendant 90 s, sauf si l'hôte a fermé la partie ou refusé l'entrée.
@@ -1614,7 +1646,7 @@ window.B = { VERSION: '19', signales: [] };
 
   // ---------- salon ----------
   const choix = (id, L, k, nom) => { for (const v of L) { const b = el('button', '', nom ? nom[v] : String(v)); b.type = 'button'; b.dataset.v = v; b.onclick = () => P && P.regler({ [k]: v }); $(id).append(b); } };
-  choix('c-cat', ['US', 'FR', 'MIX'], 'cat', CATS); choix('c-mode', R.modes, 'mode', MODES); choix('c-n', R.n, 'n'); choix('c-t', R.t, 't', { 30: '30', 45: '45', 60: '60', 0: '∞' });
+  choix('c-cat', ['US', 'FR', 'MIX'], 'cat', CATS); choix('c-mode', R.modes, 'mode', MODES); choix('c-ordre', R.ordres, 'ordre', ORDRES); choix('c-n', R.n, 'n'); choix('c-t', R.t, 't', { 30: '30', 45: '45', 60: '60', 0: '∞' });
   const sansFin = $('c-t').lastElementChild; sansFin.className = 'infini'; sansFin.title = 'Temps illimité'; sansFin.setAttribute('aria-label', 'Temps illimité');
   // Réglages de l'hôte : un invité les voit au même endroit, sans pouvoir y toucher. Ce qui vient de changer brille chez les autres.
   const parAutre = () => { const f = V.faits[V.faits.length - 1]; return !!f && f.de !== V.moi; };
@@ -1631,11 +1663,10 @@ window.B = { VERSION: '19', signales: [] };
   // Onglets : Réglages, Artistes, Rajout d'artiste, Signalés.
   const onglet = (nom) => { for (const k of ['regles', 'pool', 'rajout', 'signales']) { $('o-' + k).setAttribute('aria-selected', k === nom); montre('p-' + k, k === nom); } };
   $('o-regles').onclick = () => onglet('regles'); $('o-pool').onclick = () => onglet('pool'); $('o-signales').onclick = () => onglet('signales'); $('o-rajout').onclick = () => { onglet('rajout'); if (souris.matches) $('rajout').focus(); }; onglet('regles');
-  let catR = '', attendR = false;
-  for (const k of ['US', 'FR']) { const b = el('button', '', k); b.type = 'button'; b.dataset.v = k; b.onclick = () => { catR = k; if (V) salon(V); }; $('c-rajout').append(b); }
+  let attendR = false;
   $('f-rajout').onsubmit = (e) => {
     e.preventDefault(); const a = $('rajout').value.trim(); if (!a || attendR) return;
-    attendR = true; $('b-rajout').disabled = true; texte('r-rajout', `On vérifie ${a}…`); agir({ k: 'a', a, c: catR || (V.o.cat === 'US' ? 'US' : 'FR') });
+    attendR = true; $('b-rajout').disabled = true; texte('r-rajout', `On vérifie ${a}…`); agir({ k: 'a', a });
   };
   function rajoute(r) { attendR = false; $('b-rajout').disabled = false; texte('r-rajout', String(r.txt || '').slice(0, 200)); if (r.ok) $('rajout').value = ''; }
 
@@ -1719,7 +1750,7 @@ window.B = { VERSION: '19', signales: [] };
   function raconte(f) {
     const r = f.regles, dit = [];
     if (r) {
-      if (r.mode) dit.push(`le mode ${MODES[r.mode]}`); if (r.artiste) dit.push(r.artiste); if (r.cat) dit.push(`la musique ${CATS[r.cat]}`); if (r.n) dit.push(`${r.n} manches`);
+      if (r.mode) dit.push(`le mode ${MODES[r.mode]}`); if (r.ordre) dit.push(`« ${ORDRES[r.ordre]} »`); if (r.artiste) dit.push(r.artiste); if (r.cat) dit.push(`la musique ${CATS[r.cat]}`); if (r.n) dit.push(`${r.n} manches`);
       if (r.t !== undefined) dit.push(r.t ? `${r.t} secondes par manche` : 'le temps illimité');
     }
     const quoi = r ? `choisi ${noms(dit, dit.length)}` : f.rajout ? `proposé ${f.rajout} en rajout` : f.preset ? (f.invite ? `accepté le preset « ${f.preset} » de ${f.invite}` : `chargé le preset « ${f.preset} »`)
@@ -1729,7 +1760,7 @@ window.B = { VERSION: '19', signales: [] };
 
   function salon(v) {
     const seul = v.o.mode === 'artiste'; texte('mode-aide', (AIDES[v.o.mode] || '') + (seul && v.o.n > 15 ? ' La partie s\'arrête s\'il n\'a plus de morceau à jouer.' : '')); montre('z-cat', !seul); montre('z-artiste', seul); montre('f-artiste', !!P); texte('choisi', v.o.artiste || 'Aucun artiste choisi');
-    ecran('salon'); texte('code', codeP); coche('c-cat', v.o.cat); coche('c-mode', v.o.mode); coche('c-n', v.o.n); coche('c-t', v.o.t);
+    ecran('salon'); texte('code', codeP); coche('c-cat', v.o.cat); coche('c-mode', v.o.mode); coche('c-ordre', v.o.ordre); montre('z-ordre', v.o.mode === 'refrain'); texte('ordre-aide', SUITES[v.o.ordre] || ''); coche('c-n', v.o.n); coche('c-t', v.o.t);
     const hote = (v.J.find((j) => j.id === v.hote) || { nom: 'L\'hôte' }).nom;
     texte('salon-err', v.err || ''); montre('salon-err', !!v.err); montre('b-lancer', !!P); montre('attends-hote', !P); texte('attends-hote', `On attend que ${hote} lance la partie.`);
     montre('lecture', !P); texte('lecture', `${hote} règle la partie, tu vois ses choix en direct. Toi, tu peux modifier les artistes et en proposer.`);
@@ -1740,7 +1771,6 @@ window.B = { VERSION: '19', signales: [] };
     montre('z-faits', v.J.length > 1); remplit('faits', [v.moi, v.faits], () => (v.faits.length ? v.faits.slice().reverse().map(raconte) : ['Rien pour le moment.']).map((t) => { const li = el('li'); li.append(el('span', '', t)); return li; }));
     const hors = B.liste(v.o.cat).filter((a) => v.o.sans.includes(a.nom)).length; texte('exclus', hors ? `${hors} artiste${hors > 1 ? 's' : ''} exclu${hors > 1 ? 's' : ''}` : '');
     pool();
-    for (const b of $('c-rajout').children) b.setAttribute('aria-pressed', b.dataset.v === (catR || (v.o.cat === 'US' ? 'US' : 'FR')));
     remplit('l-rajout', v.plus, () => propre(v.plus).reverse().map((a) => ligne(a.nom, `${a.cat}, proposé par ${a.par}`, [])));
     const S = P ? B.signales : [];
     remplit('l-signales', S, () => S.slice().reverse().map((r) => ligne(r.titre, `${r.artiste}. ${B.Carnet.motif(r)}, signalé par ${r.par}`, [['Remettre', () => P && P.remet(r)]])));
@@ -1757,11 +1787,13 @@ window.B = { VERSION: '19', signales: [] };
     if (v.ph === 'fin') return finPartie(v);
     ecran('jeu');
     const joue = v.ph === 'manche', m = v.J.find((j) => j.id === v.moi), nouvelle = v.i + '' !== manche;
-    const rapide = v.o.mode === 'artiste';
-    fin = performance.now() + v.reste; total = v.total; depart = performance.now() - v.ecoule;
+    const rapide = v.o.mode === 'artiste', avantTitre = R.artisteAvant(v.o);
+    fin =performance.now() + v.reste; total = v.total; depart = performance.now() - v.ecoule;
     texte('manche', `Manche ${v.i} sur ${v.o.n}${{ refrain: ' : le refrain', debut: ' : la première phrase', artiste: ' : trouve le titre' }[v.o.mode] || ''}`);
     if (nouvelle || !joue || v.titre || !!v.artiste !== !!(avant && avant.artiste)) fermeProps();
     if (nouvelle) { manche = v.i + ''; rates.length = 0; texte('rates', ''); texte('retour', ''); $('essai').value = ''; }
+    // L'artiste vient d'être trouvé : on efface les essais ratés, le bon titre est peut-être dedans.
+    else if (avantTitre && joue && v.artiste && avant && !avant.artiste) { rates.length = 0; texte('rates', ''); }
     const L = v.extrait.map((t) => el('span', '', t));
     if (!joue) { const s = el('span', 'voisine', v.voisine); if (v.sens === 'avant') L.unshift(s); else L.push(s); }
     $('extrait').replaceChildren(...L); $('extrait').classList.toggle('long', L.map((s) => s.textContent).join('').length > 100);
@@ -1769,13 +1801,13 @@ window.B = { VERSION: '19', signales: [] };
     // En grand : l'artiste. En mode « Un artiste », il est déjà donné : il passe avec la phrase et laisse sa place au titre et aux feats.
     const feats = v.invites && v.invites.length ? 'feat. ' + v.invites.join(', ') : '';
     montre('de', rapide); texte('de', rapide ? v.artiste : '');
-    montre('qui', !!(rapide ? v.titre : v.artiste));
+    montre('z-qui', !!(rapide ? v.titre : v.artiste)); texte('l-qui', rapide ? 'Titre' : 'Artiste');
     if (rapide) $('qui').replaceChildren(...[v.titre, feats].filter(Boolean).map((t) => el('span', '', t))); else texte('qui', v.artiste || '');
     montre('zone-manche', joue); montre('zone-sol', !joue);
     if (joue) {
       const clos = m.passe || (m.art && m.tit);
       $('essai').disabled = clos; $('f-essai').querySelector('button').disabled = clos; montre('b-passe', !clos);
-      $('essai').placeholder = rapide ? 'Titre du morceau' : m.art ? 'Et le titre ?' : m.tit ? 'Et l\'artiste ?' : 'Artiste ou titre'; montre('indices', !rapide);
+      $('essai').placeholder = rapide ? 'Titre du morceau' : m.art ? 'Et le titre ?' : m.tit ? 'Et l\'artiste ?' : avantTitre ? 'D\'abord l\'artiste' : 'Artiste ou titre'; $('essai').setAttribute('aria-label', $('essai').placeholder); montre('indices', !rapide);
       if (clos) texte('retour', m.passe ? 'Tu passes. On attend les autres.' : rapide ? `Trouvé en ${sec1(m.temps)}. On attend les autres.` : 'Tout trouvé. On attend les autres.');
       if (!rapide) texte('enjeu', clos ? '' : v.vaut ? `${pt(v.vaut)} par bonne réponse${m.ind < (v.sansFeat ? 2 : 3) ?`, ${R.points - m.ind} si tu ouvres un ${m.ind ? 'autre ' : ''}indice` : ''}` : 'Plus de points à gagner, mais tu peux continuer');
       texte('reste', clos || !v.essais ? '' : v.essais > 1 ? `Encore ${v.essais} essais` : 'Dernier essai');
@@ -1787,11 +1819,14 @@ window.B = { VERSION: '19', signales: [] };
       }
       if (nouvelle && souris.matches) $('essai').focus();
     } else {
-      texte('s-titre', v.titre); montre('s-titre', !rapide); texte('s-avec', feats); montre('s-avec', !!feats && !rapide); texte('s-infos', v.annee ? `Sorti en ${v.annee}.` : ''); texte('s-feat', v.feat ? `A déjà fait un feat avec ${v.feat}.` : '');
+      texte('s-titre', v.titre); montre('z-titre', !rapide); texte('s-avec', feats); montre('s-avec', !!feats);
+      texte('s-annee', String(v.annee || '')); montre('z-annee', !!v.annee); texte('s-feat', v.feat || ''); montre('z-feat', !!v.feat); montre('infos', !!(v.annee || v.feat));
       $('s-genius').href = 'https://genius.com/search?q=' + encodeURIComponent(v.artiste + ' ' + v.titre);
       const u = /^https:\/\/www\.deezer\.com\//.test(v.lien) ? v.lien : ''; montre('s-deezer', !!u); if (u) $('s-deezer').href = u;
-      if (rapide) texte('gain', m.gain ? `+${pt(m.gain)} : trouvé en ${sec1(m.temps)}` : m.tit ? `Trouvé, mais après tes ${R.essais} essais : 0 point` : 'Pas trouvé cette fois');
-      else texte('gain', m.gain ? `+${pt(m.gain)} : ${m.art && m.tit ? 'artiste et titre' : m.art ? 'artiste trouvé' : 'titre trouvé'}${m.ind ? '' : ', points doublés sans indice'}` : m.art || m.tit ? `Trouvé, mais après tes ${R.essais} essais : 0 point` : 'Rien pour toi sur cette manche');
+      // « Ta manche » : une case par chose à trouver, puis les points. La phrase dessous n'est là que si elle explique quelque chose.
+      const trouve = rapide ? m.tit : m.art || m.tit;
+      $('cases').replaceChildren(...[...(rapide ? [] : [['Artiste', m.art, m.art ? 'Trouvé' : 'Pas trouvé']]), ['Titre', m.tit, m.tit ? 'Trouvé' : 'Pas trouvé'], ['Points gagnés', m.gain, m.gain ? '+' + m.gain : '0']].map(([nom, oui, dit]) => { const li = el('li', oui ? 'oui' : ''); li.append(el('span', 'mini', nom), el('b', '', dit)); return li; }));
+      texte('gain', !trouve ? '' : !m.gain ? `Trouvé après tes ${R.essais} essais : ça ne rapporte plus de points.` : rapide ? `Trouvé en ${sec1(m.temps)}.` : m.ind ? `Tu as ouvert ${m.ind} indice${m.ind > 1 ? 's' : ''}.` : 'Points doublés : tu n\'as ouvert aucun indice.');
       if (avant && avant.ph !== 'revele') { motif = ''; $('signale-mot').value = ''; formulaire(false); }
       if (v.signale) formulaire(false);
       texte('b-signale', v.signale ? (v.banni ? 'Signalé, il ne ressortira plus' : 'Signalé, merci') : 'Signaler le son'); $('b-signale').disabled = !!v.signale;
@@ -1800,9 +1835,11 @@ window.B = { VERSION: '19', signales: [] };
       montre('b-suite', !m.pret); texte('b-suite', v.dernier ? 'Voir le classement' : 'Manche suivante');
       texte('s-attend', m.pret ? 'C\'est noté.' + (noms.length ? ` On attend ${noms.length > 3 ? noms.length + ' joueurs' : noms.join(', ').replace(/, ([^,]*)$/, ' et $1')}.` : '') : la.length > 1 && !noms.length ? 'On n\'attend plus que toi.' : '');
     }
+    const plusieurs = v.J.length > 1; texte('l-scores', plusieurs ? 'Classement' : 'Ton score');
     $('jeu-joueurs').replaceChildren(...v.J.slice().sort((a, b) => b.pts - a.pts).map((j) => {
       const li = el('li', (j.on ? '' : 'parti ') + ((joue ? (rapide ? j.tit : j.art) : j.pret) ? 'bien' : ''));
-      li.append(el('span', 'nom', j.nom), el('small', '', !j.on ? 'Déconnecté' : rapide ? (j.tit ? `${joue ? 'Trouvé' : '+' + j.gain} en ${sec1(j.temps)}` : !joue ? 'Pas trouvé' : j.passe ? 'Passe' : 'Cherche') : !joue ? (j.gain ? '+' + j.gain : j.art || j.tit ? 'Trouvé trop tard' : 'Rien trouvé') : j.art && j.tit ? 'Artiste et titre' : j.passe ? 'Passe' : j.art ? 'Artiste trouvé' : j.tit ? 'Titre trouvé' : 'Cherche' + (j.ind ? `, ${j.ind} indice${j.ind > 1 ? 's' : ''}` : '')), el('span', 'pts', String(j.pts)));
+      const pts = el('span', 'pts', j.pts + ' '); pts.append(el('small', '', j.pts > 1 ? 'pts' : 'pt'));
+      li.append(el('span', 'nom', j.nom + (plusieurs && j.id === v.moi ? ' (toi)' : '')), el('small', '', !j.on ? 'Déconnecté' : rapide ? (j.tit ? `${joue ? 'Trouvé' : '+' + j.gain} en ${sec1(j.temps)}` : !joue ? 'Pas trouvé' : j.passe ? 'Passe' : 'Cherche') : !joue ? (j.art || j.tit ? `${j.art && j.tit ? 'Artiste et titre' : j.art ? 'Artiste' : 'Titre'} : ${j.gain ? '+' + j.gain : 'trop tard'}` : 'Rien trouvé') : j.art && j.tit ? 'Artiste et titre' : j.passe ? 'Passe' : j.art ? 'Artiste trouvé' : j.tit ? 'Titre trouvé' : 'Cherche' + (j.ind ? `, ${j.ind} indice${j.ind > 1 ? 's' : ''}` : '')), pts);
       return li;
     }));
     tic();
@@ -1848,7 +1885,7 @@ window.B = { VERSION: '19', signales: [] };
     const f = $('f-essai');
     if (r.a || r.t) { if (!V || V.o.mode !== 'artiste') texte('retour', V && V.artiste && V.titre ? 'Tout trouvé. On attend les autres.' : r.inv ? 'En feat sur ce son, ça compte ! Reste le titre.' : r.a ? 'Bon artiste ! Reste le titre.' : 'Bon titre ! Reste l\'artiste.'); }
     else if (r.deja) texte('retour', 'Déjà dit, ça ne compte pas.');
-    else { texte('retour', 'Non.'); if (!rates.includes(r.txt)) rates.push(r.txt); texte('rates', 'Déjà essayé : ' + rates.slice(-6).join(', ')); f.classList.remove('non'); void f.offsetWidth; f.classList.add('non'); }
+    else { texte('retour', V && !V.artiste && R.artisteAvant(V.o) ? 'Ce n\'est pas l\'artiste. Le titre se cherche après.' : 'Non.'); if (!rates.includes(r.txt)) rates.push(r.txt); texte('rates', 'Déjà essayé : ' + rates.slice(-6).join(', ')); f.classList.remove('non'); void f.offsetWidth; f.classList.add('non'); }
     $('essai').value = '';
   }
   for (const k of ['feat', 'phrase', 'annee']) $('i-' + k).onclick = () => { agir({ k: 'i', i: k }); if (souris.matches) $('essai').focus(); };
@@ -1878,11 +1915,10 @@ window.B = { VERSION: '19', signales: [] };
   $('b-rejouer').onclick = () => { if (P) { P.err = ''; P.salon(); } };
 
   // ---------- aide ----------
-  // Boutons « ? » : au menu, l'aide s'ouvre sur « Jouer » ; dans le salon, sur « Créer ».
+  // Boutons « ? », au menu et dans le salon : l'aide s'ouvre toujours sur « Jouer ».
   const volet = (k) => { for (const b of $('volets').children) { const on = b.id === 'h-' + k; b.setAttribute('aria-selected', on); montre('v-' + b.id.slice(2), on); } $('aide').scrollTop = 0; };
   for (const b of $('volets').children) b.onclick = () => volet(b.id.slice(2));
-  const aide = (k) => { volet(k); if (!$('aide').open) $('aide').showModal(); $('aide').scrollTop = 0; };
-  $('b-aide').onclick = () => aide('jouer'); $('b-aide2').onclick = () => aide('salon'); $('b-fermer').onclick = () => $('aide').close();
+  $('b-aide').onclick = $('b-aide2').onclick = () => { volet('jouer'); if (!$('aide').open) $('aide').showModal(); $('aide').scrollTop = 0; }; $('b-fermer').onclick = () => $('aide').close();
   $('aide').onclick = (e) => { const c = $('aide').getBoundingClientRect(); if (e.target === $('aide') && (e.clientX < c.left || e.clientX > c.right || e.clientY < c.top || e.clientY > c.bottom)) $('aide').close(); }; // clic à côté
 
   // ---------- retours des joueurs ----------
@@ -1897,7 +1933,7 @@ window.B = { VERSION: '19', signales: [] };
     const S = B.Carnet.L.filter((e) => e.type === 'son').reverse(), A = B.Carnet.L.filter((e) => e.type === 'artiste').reverse();
     texte('n-sons', S.length ? `Sons signalés (${S.length})` : 'Aucun son signalé'); texte('n-artistes', A.length ? `Artistes proposés (${A.length})` : 'Aucun artiste proposé');
     $('l-sons').replaceChildren(...S.map((e) => ligne(`${e.artiste}, ${e.titre}`, `${B.Carnet.motif(e)}${e.mot ? ` : « ${e.mot} »` : ''}. Signalé par ${e.par}${jour(e.date)}.`, [retire(e)])));
-    $('l-artistes').replaceChildren(...A.map((e) => ligne(e.nom, `${e.cat}. ${e.ok ? 'Vérifié, on peut l\'ajouter.' : 'Problème : ' + (e.txt || 'raison inconnue')} Proposé par ${e.par}${jour(e.date)}.`, [retire(e)])));
+    $('l-artistes').replaceChildren(...A.map((e) => ligne(e.nom, `${e.cat ? e.cat + '. ' : ''}${e.ok ? 'Vérifié, on peut l\'ajouter.' : 'Problème : ' + (e.txt || 'raison inconnue')} Proposé par ${e.par}${jour(e.date)}.`, [retire(e)])));
     const rien = !B.Carnet.L.length; $('b-copier').disabled = rien; montre('b-vider', !rien); montre('t-carnet', false); texte('r-carnet', ''); texte('b-vider', 'Tout effacer'); videDans = 0;
   }
   $('b-retours').onclick = () => { $('mdp').value = ''; texte('r-mdp', ''); montre('f-mdp', true); montre('carnet', false); ecran('retours'); $('mdp').focus(); };
@@ -1914,8 +1950,9 @@ window.B = { VERSION: '19', signales: [] };
   $('b-vider').onclick = () => { if (performance.now() < videDans) { B.Carnet.ecrit([]); carnet(); } else { videDans = performance.now() + 4000; texte('b-vider', 'Clique encore pour tout effacer'); setTimeout(() => { if (performance.now() >= videDans) texte('b-vider', 'Tout effacer'); }, 4100); } };
 
   // ---------- démarrage ----------
-  const codeDuLien = () => { const h = location.hash.slice(1).toUpperCase(); if (/^[A-Z]{5}$/.test(h)) $('code-in').value = h; };
+  const codeDuLien = () => { const h = location.hash.slice(1).toUpperCase(); if (/^[A-Z]{5}$/.test(h)) invitation(h); };
   codeDuLien(); addEventListener('hashchange', codeDuLien);
+  if (!$('b-sans-lien').hidden && !$('nom').value) $('nom').focus();
   B.app = { get partie() { return P; }, get vue() { return V; } };
 })();
 </script>
